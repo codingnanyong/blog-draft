@@ -12,7 +12,7 @@ A merged PR does not mean the post is published. Do every step below in the same
    python .agents/skills/shared-publish-followup/scripts/shared-tracker.py status
    git fetch --prune && git branch -a -vv
    ```
-2. **Linear and Notion.** Run this with the week's parent issue and sprint number (week N = Sprint N; e.g. week 5 → `COD-55 5`):
+2. **Linear and Notion.** Check the actual PR merge and all six child states first. If publication precedes the merge, update only evidenced completed steps through the connected tools; leave the merge child Todo and the parent/Sprint In Progress at 5/6. Verify that archived/deleted originals are restored and visible. Only when all other standard children are Done, run this with the week's parent issue and sprint number (week N = Sprint N; e.g. week 5 → `COD-55 5`):
    ```bash
    python .agents/skills/shared-publish-followup/scripts/shared-tracker.py publish COD-<parent> <sprint>
    ```
