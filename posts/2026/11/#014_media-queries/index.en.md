@@ -3,7 +3,7 @@ title: "Codigdex #03 — Media Queries: When the Viewport Narrows"
 description: "HTML/CSS week 4. Explore viewports and breakpoints with the Breakpoint Knight."
 tags: [html, css, codigdex, media-queries, responsive-design]
 date: 2026-11-30
-status: draft
+status: published
 ---
 
 # Codigdex #03 — Media Queries: When the Viewport Narrows

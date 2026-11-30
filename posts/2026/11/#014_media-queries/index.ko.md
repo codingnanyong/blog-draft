@@ -3,7 +3,7 @@ title: "코딩 도감 #03 — 미디어 쿼리, 화면이 좁아지면"
 description: "HTML/CSS 4주차. 뷰포트와 분기점을 살피고 브레이크포인트 기사를 관찰한다."
 tags: [html, css, 코딩도감, 미디어쿼리, 반응형]
 date: 2026-11-30
-status: draft
+status: published
 ---
 
 # 코딩 도감 #03 — 미디어 쿼리, 화면이 좁아지면
