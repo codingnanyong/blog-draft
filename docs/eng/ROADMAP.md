@@ -38,21 +38,23 @@ The user confirmed Week 4 from the roadmap on 2026-10-26. Recurring issue COD-36
 
 Week 5 (NO.010) uses the existing recurring issue COD-402. Actual Claude Code wrote the Korean and English articles; Codex generated, inspected, and linked seven images per language, fourteen total. The user reported both Velog and Medium published on 2026-11-02, matching the planned publication date. Both articles are `status: published`. Deliverables are in `posts/2026/11/#010_kernel-os/`. Checks confirmed nineteen matching code blocks, matching heading structures, and valid image paths. The final NO.010 registration card completes the Linux chapter at 5/5.
 
-## #03 — HTML/CSS (weeks 1–3 published)
+## #03 — HTML/CSS (weeks 1–3 published, week 4 draft awaiting review)
 
-On 2026-11-02 the user decided to take every chapter after Linux (`#02`) in the game's dex-number order. NO.011–015, the numbers after NO.010, are the specimens of the game's `ch03.html-css`. On 2026-11-07 the user confirmed semantic HTML for the next post. Week 1 is published. On 2026-11-13 the user also confirmed week 2, the box model; Codex prepared both drafts and six selected images per language. On 2026-11-23 the user confirmed week 3, the cascade; Codex prepared both drafts and six selected images per language. The user confirmed NO.013 published on both Velog and Medium that day. Weeks 4–5 remain proposals in the game's specimen and concept order.
+On 2026-11-02 the user decided to take every chapter after Linux (`#02`) in the game's dex-number order. NO.011–015, the numbers after NO.010, are the specimens of the game's `ch03.html-css`. On 2026-11-07 the user confirmed semantic HTML for the next post. Week 1 is published. On 2026-11-13 the user also confirmed week 2, the box model; Codex prepared both drafts and six selected images per language. On 2026-11-23 the user confirmed week 3, the cascade; Codex prepared both drafts and six selected images per language. The user confirmed NO.013 published on both Velog and Medium that day. The user's 2026-11-30 request to draft this week's post starts week 4, media queries. Week 5 remains a proposal in the game's specimen and concept order.
 
 | Week | Dex number · specimen | Topic | Publish Date | Linear | Status |
 | --- | --- | --- | --- | --- | --- |
 | Week 1 | NO.011 Structure Sprout | HTML/CSS basics — first encounter (semantic HTML) | 2026-11-09 | COD-441 | Published |
 | Week 2 | NO.012 Style Shell | The box model | 2026-11-16 | COD-470 | Published |
 | Week 3 | NO.013 Cascade Weaver | The cascade (specificity and source order) | 2026-11-23 | COD-477 | Published |
-| Week 4 | NO.014 Breakpoint Knight | Media queries | 2026-11-30 | TBD | Proposed |
+| Week 4 | NO.014 Breakpoint Knight | Media queries | 2026-11-30 | COD-484 | Reviewed, Draft PR (awaiting merge and publication) |
 | Week 5 | NO.015 Responsive Layout Paladin | Accessibility (wrap-up registration) | 2026-12-07 | TBD | Proposed |
 
 For week 1 (NO.011), the user reported both Velog and Medium published on 2026-11-13. The final drafts reviewed with Claude and eight selected images per language are published; both manuscripts now use `status: published`. The date remains 2026-11-09, the Monday of the publication week. The report date is recorded separately; the exact day of publication has not been asserted.
 
 Week 2 (NO.012) reuses recurring parent COD-470 and its six standard children. UI history confirmed creation and deletion on 2026-11-10; the original parent and children were restored on 2026-11-13. The recurrence schedule was left unchanged. Drafting is in Cycle 10 (Nov 9–15), publication is planned for Nov 16, and the 2026-11-23 reconciliation records 5/6 standard steps complete, including the initial draft merges in PR #155 (develop) and #156 (main). Later on 2026-11-23 the user confirmed both Velog and Medium published, completing all 6/6 standard steps. The report date is recorded separately; the manuscript date remains 2026-11-16, the Monday of the publication week. Game-faithful image correction PR #157 was merged into develop and synced to main through PR #162. Updating images on the publication sites is separate from repository delivery.
+
+For week 4 (NO.014), the existing recurring parent COD-484, due 2026-11-30, and its six standard children (COD-485–490) were identified. Codex prepared both drafts and six selected images per language on `feat/cod-484-media-queries`. The post covers viewports, mobile-first layouts, overlapping width conditions, and the cascade. Chrome checks passed at 320, 639, 640, 800, 959, 960, and 1280px, including source-order and specificity changes and long-string wrapping. Manuscripts retain the planned Monday date, 2026-11-30, and `status: draft`. A 2026-11-30 review with Claude fixed the `min-width: 0` explanation, two links, and a Korean particle, and replaced the `01` encounter image with a `.v2.png` whose field-guide pages no longer show scribbled pseudo-text. After the user's approval, the manuscripts were backed up to Drive and a commit and push opened the Draft PR. PR merge, external tracker updates, and publication remain pending; no actual publication date has been asserted.
 
 ## #04 onward — game order (order confirmed, weekly breakdowns confirmed before each chapter)
 
