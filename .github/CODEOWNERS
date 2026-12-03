@@ -1,0 +1,8 @@
+# Branch rules must require code-owner review for this to be enforced.
+/.github/ @codingnanyong
+/.agents/ @codingnanyong
+/.claude/ @codingnanyong
+/.codex/ @codingnanyong
+/AGENTS.md @codingnanyong
+/CLAUDE.md @codingnanyong
+/SECURITY.md @codingnanyong

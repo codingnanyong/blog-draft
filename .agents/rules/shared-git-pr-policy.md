@@ -39,3 +39,12 @@ Weekly PRs have no release. When every week of a chapter is on `main`, tag `codi
 ## Commits and PR text
 
 - End commit messages and PR descriptions with the attribution lines the harness provides.
+
+## Automated review and audit
+
+- Follow `shared-pr-review.md`. Claude handles ready content PRs with same-commit review
+  reuse; the configured Codex GitHub integration handles code review with `AGENTS.md` guidance.
+- `PR policy` also validates the weekly branch issue number against the title/body and
+  GitHub mirror. It does not provision replacement issues when references are wrong.
+- `PR automation audit` aggregates current-head review/CI evidence in Actions Summary.
+  It is an informational snapshot, not an approval, required-check configuration or auto-merge.

@@ -25,13 +25,13 @@ concurrency:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
-    env:
-      GH_TOKEN: ${{ secrets.GH_PAT }}
     steps:
       - name: Require automation credentials
         env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
         run: |
           set -euo pipefail
@@ -44,16 +44,21 @@ jobs:
             exit 1
           }
 
-      - uses: actions/checkout@v6
+      # Execute the automation helper from the protected integration branch,
+      # rather than the feature branch that is being prepared.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 1
-          ref: ${{ github.event_name == 'push' && github.sha || inputs.head }}
+          ref: develop
+          persist-credentials: false
 
       - name: Resolve branch metadata
         id: metadata
         env:
+          GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           PUSH_HEAD: ${{ github.ref_name }}
+          PUSH_SHA: ${{ github.sha }}
           DISPATCH_HEAD: ${{ inputs.head }}
           REQUESTED_TITLE: ${{ inputs.title }}
         run: |
@@ -71,7 +76,12 @@ jobs:
 
           title="$REQUESTED_TITLE"
           if [[ -z "$title" ]]; then
-            title="$(git log -1 --format=%s)"
+            commit_ref="$head"
+            if [[ "$EVENT_NAME" == "push" ]]; then
+              commit_ref="$PUSH_SHA"
+            fi
+            title="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${commit_ref}" \
+              --jq '.commit.message | split("\n")[0]')"
           fi
           title="$(printf '%s' "$title" | sed -E 's/^COD-[0-9]+[[:space:]]+//I')"
           [[ -n "$title" ]] || {
@@ -97,6 +107,7 @@ jobs:
       - name: Check for an existing PR
         id: existing_pr
         env:
+          GH_TOKEN: ${{ github.token }}
           HEAD_BRANCH: ${{ steps.metadata.outputs.head }}
         run: |
           set -euo pipefail
@@ -136,7 +147,7 @@ jobs:
       - name: Ensure mirrored GitHub issue
         if: steps.existing_pr.outputs.found == 'false'
         id: github_issue
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           AUTOMATION_KEY: ${{ steps.metadata.outputs.automation_key }}
           HEAD_BRANCH: ${{ steps.metadata.outputs.head }}
@@ -225,7 +236,7 @@ jobs:
       - name: Create draft PR
         if: steps.existing_pr.outputs.found == 'false'
         id: pull_request
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           HEAD_BRANCH: ${{ steps.metadata.outputs.head }}
           ISSUE_TITLE: ${{ steps.metadata.outputs.title }}
@@ -258,6 +269,14 @@ jobs:
               "- [ ] 변경 내용 검토 완료",
               "- [ ] 이미지 및 Markdown 상대경로 확인",
               "- [ ] 발행 전 최종 승인",
+              "",
+              "## 자동 점검",
+              "",
+              "- Draft: Repository checks와 PR policy/metadata가 파일·규칙·이슈 연결을 검사합니다.",
+              "- Ready: 글·문서 변경은 Claude가 검토하고, Codex는 기존 GitHub 자동 리뷰 설정으로 검토합니다.",
+              "- 같은 커밋의 성공한 Claude 리뷰는 재사용합니다. 새 커밋의 리뷰는 별도로 확인합니다.",
+              `- [PR automation audit](https://github.com/${process.env.GITHUB_REPOSITORY}/actions/workflows/shared-pr-audit.yml)의 최신 Summary에서 현재 커밋의 리뷰·CI 증거를 확인합니다.`,
+              "- 자동 보고서의 생성 성공은 병합 승인이나 실제 발행 완료를 뜻하지 않습니다.",
               "",
               "## Linear 이슈",
               "",

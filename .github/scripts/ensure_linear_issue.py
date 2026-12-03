@@ -26,16 +26,19 @@ def graphql(query: str, variables: dict | None = None) -> dict:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.loads(response.read().decode())
     except urllib.error.HTTPError as exc:
-        details = exc.read().decode(errors="replace")
-        raise SystemExit(f"Linear HTTP error: {exc}; response={details}") from exc
+        raise SystemExit(f"Linear HTTP {exc.code}; response body withheld. Check credentials and API limits.") from None
+    except urllib.error.URLError:
+        raise SystemExit("Linear network request failed; check connectivity.") from None
+    except (ValueError, UnicodeDecodeError):
+        raise SystemExit("Linear returned an invalid JSON response; body withheld.") from None
 
 
 def data_or_die(body: dict) -> dict:
     if body.get("errors"):
-        raise SystemExit(f"Linear API errors: {body['errors']}")
+        raise SystemExit("Linear API returned errors; response body withheld. Check the service and issue configuration.")
     data = body.get("data")
     if not data:
-        raise SystemExit(f"Linear API returned no data: {body}")
+        raise SystemExit("Linear API returned no data; response body withheld.")
     return data
 
 
@@ -90,7 +93,7 @@ def reopen_issue(issue: dict[str, Any], team_id: str, fields: str) -> dict[str, 
         )
     )["issueUpdate"]
     if not updated["success"] or not updated["issue"]:
-        raise SystemExit(f"Linear issueUpdate failed while reopening {issue['identifier']}: {updated}")
+        raise SystemExit(f"Linear issueUpdate failed while reopening {issue['identifier']}; response body withheld.")
     return updated["issue"]
 
 
@@ -228,7 +231,7 @@ def main() -> None:
             )
         )["issueCreate"]
         if not created["success"] or not created["issue"]:
-            raise SystemExit(f"Linear issueCreate failed: {created}")
+            raise SystemExit("Linear issueCreate failed; response body withheld.")
         issue = created["issue"]
         validate_issue(issue, team["id"], project["id"])
         action = "created"
