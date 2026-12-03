@@ -28,6 +28,11 @@ Name shared support assets with `shared-` by default. Use `claude-` or `codex-` 
 
 When a rule changes, edit the file in `.agents/rules/` (and the docs if it's user-facing). Don't restate the rule content here or in `AGENTS.md`.
 
+Before changing security controls, hooks, CI, or repository structure, read `.agents/rules/shared-security.md`. Shared policy is translated by separate Claude and Codex adapters; Git hooks and the credential-free Repository checks workflow provide additional checks.
+
+For PR work, read `.agents/rules/shared-pr-review.md`. Prefer automated read-only preflight
+and reuse current-commit review evidence before requesting another AI review.
+
 ## Frequent commands
 
 ```bash

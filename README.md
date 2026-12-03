@@ -10,6 +10,8 @@
 - [저장소 구조 & 작성 가이드](docs/kor/PROJECT_STRUCTURE.md)
 - [Git 브랜치 전략](docs/kor/GIT_WORKFLOW.md)
 - [로드맵 / 시리즈 계획](docs/kor/ROADMAP.md)
+- [보안 정책과 검증 범위](SECURITY.md)
+- [PR 자동 점검과 리뷰 분담](docs/kor/PROJECT_STRUCTURE.md#pr-자동-점검)
 
 ## English
 
@@ -19,3 +21,5 @@ A content repository for preparing one technical blog post per week, reviewed by
 - [Repository structure & writing guide](docs/eng/PROJECT_STRUCTURE.md)
 - [Git branch strategy](docs/eng/GIT_WORKFLOW.md)
 - [Roadmap / series plan](docs/eng/ROADMAP.md)
+- [Security policy and validation scope](SECURITY.md)
+- [Automated PR review and audit](docs/eng/PROJECT_STRUCTURE.md#automated-pr-review)
