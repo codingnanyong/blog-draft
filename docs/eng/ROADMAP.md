@@ -48,7 +48,7 @@ On 2026-11-02 the user decided to take every chapter after Linux (`#02`) in the 
 | Week 2 | NO.012 Style Shell | The box model | 2026-11-16 | COD-470 | Published |
 | Week 3 | NO.013 Cascade Weaver | The cascade (specificity and source order) | 2026-11-23 | COD-477 | Published |
 | Week 4 | NO.014 Breakpoint Knight | Media queries | 2026-11-30 | COD-484 | Published (6/6) |
-| Week 5 | NO.015 Responsive Layout Paladin | Accessibility (wrap-up registration) | 2026-12-07 | COD-501 | Published (4/6) |
+| Week 5 | NO.015 Responsive Layout Paladin | Accessibility (wrap-up registration) | 2026-12-07 | COD-501 | Published (6/6) |
 
 For week 1 (NO.011), the user reported both Velog and Medium published on 2026-11-13. The final drafts reviewed with Claude and eight selected images per language are published; both manuscripts now use `status: published`. The date remains 2026-11-09, the Monday of the publication week. The report date is recorded separately; the exact day of publication has not been asserted.
 
@@ -60,7 +60,11 @@ On 2026-12-01, the user approved pushing publication-status commit `7130bb8` and
 
 Week 5 (NO.015) reuses recurring parent COD-501 and children COD-502–507. Codex prepared Korean and English drafts and six images per language (twelve total) in `posts/2026/12/#015_accessibility/`. Both manuscripts are `status: published` (date 2026-12-07). Topics include roles and names, keyboard focus, label and alt, contrast, enlargement and reflow. Five identical code blocks, matching heading structure, description length, PNG signatures and relative paths, and example color contrast were checked. Actual keyboard, zoom, narrow-viewport and assistive-technology checks remain incomplete because the browser tool connection failed.
 
-In the 2026-12-07 review, the user approved the Korean fixes (four bold spans and the step-3 keyboard wording) and chose to publish the current drafts. COD-501 is In Progress; topic, drafting and review children are Done, publication is also Done, and only GitHub delivery and merge remain Todo (4/6). The English key table became a bulleted list because Medium does not render tables. The parent and all six children still have `archivedAt`; distinguishing archive from deletion, restoring the original records and checking normal UI visibility remain pending. The UI connection failed and no local `.env` was available for the direct API fallback. Notion Sprint 15 is linked to the project and records In Progress / 4/6. Drafting Cycle 14 (2026-12-07–13) and planned publication on 2026-12-07 overlap on the week's opening Monday. The user reported Velog and Medium publication on 2026-12-07, before GitHub delivery; delivery, merge and the HTML/CSS chapter tag and Release are pending.
+On 2026-12-07 the user reviewed the Korean bold-span and keyboard-check wording fixes, and the English key table became a list for Medium. The user reported publication on both Velog and Medium that day. At the user's request, PR #174 was subsequently merged into develop (04a0bb0). Existing COD-501 and all six standard children COD-502–507 are Done; Notion Sprint 15 is closed as Completed / 100% (6/6). Publication preceded GitHub delivery.
+
+Linear UI history showed that the original records were generated on 2026-12-01 at 00:01 KST and deleted at 07:41 KST. Restore recovered the parent and all six children together; API reads confirmed `archivedAt=null` for all seven. IDs, history and the recurring schedule were preserved. The matching Drive folder contains both Markdown backups and twelve images; image names and sizes were compared with local files.
+
+For PR #174's current head, PR policy, metadata, the actual Claude review and GitGuardian succeeded, and the structured Codex review completed with no unresolved findings. The automatic PR preparation job failed because the stored `GH_PAT` returned authentication HTTP 401; credential renewal remains a separate pending task. Drafting Cycle 14 (2026-12-07–13) and publication on 2026-12-07 overlap on the week's opening Monday. Main synchronization and the HTML/CSS chapter tag and Release are still pending.
 
 ## #04 onward — game order (order confirmed, weekly breakdowns confirmed before each chapter)
 
