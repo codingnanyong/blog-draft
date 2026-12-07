@@ -99,7 +99,16 @@ jobs:
           claude_args: |
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
 
+      # Fetch after Claude finishes so neither PR code nor the review session
+      # supplies the verifier that runs in this credential-bearing job.
+      - name: Checkout trusted review verifier
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: develop
+          path: .trusted-review
+          persist-credentials: false
+
       - name: Verify completed content review
         env:
           CLAUDE_EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
-        run: python3 -B .github/scripts/shared-check-claude-review.py
+        run: python3 -B .trusted-review/.github/scripts/shared-check-claude-review.py
