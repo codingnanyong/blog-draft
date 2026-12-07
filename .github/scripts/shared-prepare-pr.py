@@ -33,7 +33,7 @@ def repository() -> str:
 def github(path: str, *, credential: str):
     return api.request_json(
         "GitHub",
-        f"https://api.github.com/repos/{repository()}/{path}",
+        f"https://api.github.com/repos/{repository()}" + (f"/{path}" if path else ""),
         os.environ.get("GH_TOKEN", ""),
         credential=credential,
         read_only=True,
