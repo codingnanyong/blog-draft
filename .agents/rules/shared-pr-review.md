@@ -1,0 +1,60 @@
+# Automated PR review and audit
+
+## Default workflow
+
+The user prefers automation and connected tools for repeatable checks. During PR work,
+proactively inspect the available status, branch, issue and review evidence using read-only
+tools. Reuse existing workflows and issue pairs. Do not ask the user to repeat checks that
+can be performed safely with the available tools.
+
+Authorization for pushes, PR creation, merges, external messages and publication remains
+governed by `shared-authority.md`. Preparing automation files locally does not activate
+them on GitHub. Report deployment and live execution separately from local tests.
+
+## Roles
+
+- Deterministic CI checks file integrity, known secret patterns, required metadata and
+  branch/issue references. Keep mechanical checks in CI instead of spending AI reviews on them.
+- Claude reviews posts, templates, reference assets and human-facing documentation for
+  clarity, KO/EN consistency, supported claims and series conventions. It runs only for
+  ready PRs with content changes, and reuses a successful review of the same PR/head SHA.
+- Codex's existing GitHub integration supplies code review. Root `AGENTS.md` defines its
+  review focus. Do not add an additional workflow that posts `@codex review` on the same
+  events; it would duplicate the already configured automatic review. Separate paid
+  Security Review remains opt-in and must not be reported as having run without evidence.
+- GitKraken/GitLens supplies Git operations, change/history inspection and, when its hooks
+  are trusted and working, agent activity display. That activity is not review approval.
+
+## Read-only automation audit
+
+`PR automation audit` refreshes an Actions Summary on PR changes, review activity, trusted
+review-bot summary changes and completion of the existing CI workflows. The workflow
+never posts comments, creates/replaces issues, changes review state, enables auto-merge
+or publishes anything.
+
+- Match `feat/cod-<n>-*`, the PR's `COD-<n>` title, its Linear close reference, and the
+  open GitHub mirror issue. Independent `feat/<slug>` branches still use the existing
+  provisioning workflow. `develop` → `main` keeps the existing mirror exemption.
+- Check the current head SHA, not merely the latest green review or check on another commit.
+- Accept Codex's structured completion record only from its actual GitHub bot identity.
+  Missing, stale, malformed or unresolved results are not passes. If its summary schema
+  changes, report an unknown result rather than guessing from natural-language comments.
+- A successful Claude workflow is evidence only if its actual review job succeeded.
+  A skipped job, a draft run or a review on another PR is not a completed content review.
+- Paginate file, run, job and comment lists; fail an incomplete changed-file listing.
+  If the PR moves during inspection, mark the snapshot superseded.
+- Report `draft`, `waiting`, `attention`, `superseded`, or `ready-for-human-review`.
+  The audit job succeeding means the report was generated, not that merging was approved.
+- The audit reads GitHub issue metadata, not live Linear/Notion state. Continue the normal
+  publish-followup reconciliation for those services; merging is not publication.
+
+## Validation and rollout
+
+- Test policy, routing, freshness, deduplication and failure cases offline with
+  `node --test tests/shared-test-pr-automation.cjs`, alongside the existing Python checks.
+- AI review execution and GitHub event delivery are integration checks, not claims made
+  from mocks. After an authorized push, inspect the actual PR's Actions and bot results.
+- `issue_comment`, `workflow_run` and manual-dispatch behavior need the audit workflow
+  on the default branch. Follow `feat/*` → `develop` → `main` for full activation.
+- The audit Summary is informational. Keep branch policy and deterministic checks as the
+  enforceable PR checks. Configure required checks on GitHub separately when authorized.

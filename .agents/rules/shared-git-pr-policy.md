@@ -20,7 +20,8 @@ This policy is shared with `codingnanyong/repo-template` and is CI-enforced by `
 - A follow-up to a week whose PR already merged or published (replacement images, the publish status flip) pushes a `feat/cod-<n>-<slug>` branch for the same week; reusing the original branch name is simplest. The automation reuses the pair: it moves a Done Linear parent back to In Progress, reopens a closed mirror GitHub issue, and adds the branch's key to it. Only open PRs count as existing, so the push opens a new Draft PR. Merging the PR closes both again. A canceled Linear issue is still refused.
 - If it fails at "Ensure Linear issue" with `USAGE_LIMIT_EXCEEDED`, the Linear free plan's 250 active-issue cap was hit. Archive finished issues, then rerun.
 - If `Prepare feature PR` returns authentication HTTP 401, record the failing step and stop repeated retries with that credential. Under existing user approval for the PR, connected GitHub tools may resume the first mirror/PR creation only after checking that neither was created. Reuse the existing weekly Linear parent and exact automation key; preserve the required close references and inspect actual current-head checks before merging. Credential renewal stays separate from this recovery.
-- Secrets: `LINEAR_API_KEY`, `GH_PAT` (reads contents, writes issues/PRs; creating the PR with it lets PR checks start).
+- Authentication: prefer repository variable `AUTOMATION_APP_CLIENT_ID` plus secret `AUTOMATION_APP_PRIVATE_KEY`; request a repository-scoped token with Contents read and Issues/Pull requests write. With both App settings absent, `GH_PAT` remains compatible. Partial/broken App configuration must fail without PAT fallback. `LINEAR_API_KEY` is required only when preparing a new issue/PR or explicitly validating credentials.
+- Look up and reuse open PRs with the read-only built-in token before requiring creation credentials. Before mutations, verify GitHub reads and Linear viewer; do not claim those reads prove every PAT write permission. `validate_only=true` must not mutate issues/PRs. Retry transient reads only; never blindly repeat a possibly successful mutation. Report preparation errors separately from content CI/review and keep merge/publication under explicit user control.
 
 ## PR metadata (automated)
 
@@ -40,3 +41,12 @@ Weekly PRs have no release. When every week of a chapter is on `main`, tag `codi
 ## Commits and PR text
 
 - End commit messages and PR descriptions with the attribution lines the harness provides.
+
+## Automated review and audit
+
+- Follow `shared-pr-review.md`. Claude handles ready content PRs with same-commit review
+  reuse; the configured Codex GitHub integration handles code review with `AGENTS.md` guidance.
+- `PR policy` also validates the weekly branch issue number against the title/body and
+  GitHub mirror. It does not provision replacement issues when references are wrong.
+- `PR automation audit` aggregates current-head review/CI evidence in Actions Summary.
+  It is an informational snapshot, not an approval, required-check configuration or auto-merge.
