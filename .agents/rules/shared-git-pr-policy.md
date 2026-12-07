@@ -9,6 +9,13 @@ This policy is shared with `codingnanyong/repo-template` and is CI-enforced by `
 - For weekly posts, `<n>` must be the issue number of the existing automatically recurring weekly parent, whose placeholder title and description are updated in place (see `shared-tracking.md`). Resolve that parent before creating the branch; never use a bare `feat/<slug>` to provision a replacement weekly issue.
 - Publishing to Velog/Medium is the release and stays manual.
 
+- The `shared-protected-branches` GitHub ruleset protects `main` and `develop` with
+  PR-only changes, deletion/non-fast-forward restrictions, resolved review threads and
+  up-to-date `validate`, `validate-flow`, and `apply-metadata` checks from GitHub Actions.
+  It has no bypass actors. Required approval count is zero for this solo repository;
+  this does not authorize an agent to merge. Reviewable settings are recorded in
+  `.github/shared-branch-rules.json`; editing the file does not update GitHub settings.
+
 ## Issue pair (automated)
 
 1. Pushing `feat/*` runs `.github/workflows/prepare-feature-pr.yml`. It finds or creates a Linear issue in team `COD`, project "블로그 자동발행", assigned to the active cycle.

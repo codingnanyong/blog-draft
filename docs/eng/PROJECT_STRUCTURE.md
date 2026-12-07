@@ -66,6 +66,10 @@ Codex uses its own adapter for Bash and `apply_patch`. Review and trust new proj
 
 ### Using GitLens and GitKraken
 
+On macOS, use **GitKraken Desktop → Open repository** to open the local checkout. Confirm the repository and current branch at the top, then select a commit in the central graph to inspect changed files and merge history. Local history is available without a GitHub connection. Check actual PR results on GitHub under **Checks**, and workflow executions under **Actions**. Installing Desktop does not verify agent activity hooks or MCP connectivity.
+
+The table below describes the **GitLens** editor extension. `gk.exe` is a Windows example and should not be copied as a macOS command.
+
 | Goal | Where to look | Usage |
 | --- | --- | --- |
 | Inspect current edits | Top `WIP` row in GitLens Commit Graph → file list in `Working Changes` | Select a file to compare changes. Checkboxes stage files; opening a diff is separate |
@@ -79,6 +83,8 @@ MCP lets the agent call Git tools; hooks send activity events to GitLens. Succes
 References: [Codex hooks](https://learn.chatgpt.com/docs/hooks), [GitLens getting started](https://help.gitkraken.com/gitlens/gitlens-start-here/).
 
 ### Automated PR review
+
+The audit first resolves open same-repository PRs and checks that workflow-completion events match the current PR commit. Without a target, it skips the audit job; otherwise, it groups runs by PR number across event types. Closed PRs and plain push completions on `main` or `develop` do not trigger a full audit. The implementation is read from the default branch, so verify complete new filtering behavior after merging it into `main`.
 
 Use connected tools and existing automation for repeatable checks first. Claude handles content; Codex focuses on consequential errors, policy and automation risks; CI handles deterministic conditions. See the [shared PR review policy](../../.agents/rules/shared-pr-review.md).
 
@@ -112,6 +118,8 @@ Local files are not deployment. Verify live CI after an authorized push and merg
 Helpers execute from protected `develop`. Bootstrap through existing PR #172, landing helpers and workflow together on develop, then syncing to main. The inline read-only PR lookup can reuse this bootstrap PR before the helpers are available. Token renewal, App installation and secret registration are separate from code deployment; run validation-only mode after the default branch is updated.
 
 ### Protections configured separately on GitHub
+
+On 2026-12-07, [shared-protected-branches](https://github.com/codingnanyong/blog-draft/rules/28937141) was activated and its effective rules were verified through the API for both branches. The configuration is [shared-branch-rules.json](../../.github/shared-branch-rules.json). It requires PRs, prevents force pushes and deletion, requires resolved review threads, and requires up-to-date `validate`, `validate-flow`, and `apply-metadata` checks from GitHub Actions. There are no bypass actors. The required approval count is zero for solo operation; agents still need user approval to merge. Editing the JSON does not update remote settings.
 
 This document and `CODEOWNERS` do not activate remote protections. Check the repository settings for:
 
