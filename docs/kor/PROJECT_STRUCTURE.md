@@ -119,6 +119,8 @@ MCP 연결은 에이전트가 Git 도구를 호출하는 경로이고, 훅 연�
 
 ### GitHub에서 별도로 설정할 보호 기능
 
+같은 날 GitHub Secret scanning과 push protection도 활성화하고 API로 `enabled` 상태를 확인했습니다. 과거 경고 검토나 자격 증명 교체가 끝났다는 뜻은 아닙니다. `GH_PAT`는 401 실패 이후 갱신되지 않았으므로 새 PR 생성 인증의 복구는 별도 작업으로 남습니다.
+
 2026-12-07에 [shared-protected-branches](https://github.com/codingnanyong/blog-draft/rules/28937141)를 활성화하고 두 브랜치의 적용 규칙을 API로 확인했습니다. 설정 원본은 [shared-branch-rules.json](../../.github/shared-branch-rules.json)입니다. PR 경유, force push·삭제 제한, 리뷰 스레드 해소와 최신 기준 브랜치에 대한 `validate`·`validate-flow`·`apply-metadata` 통과를 요구합니다. 검사 제공자는 GitHub Actions이며 우회 대상은 없습니다. 1인 운영의 필수 승인 인원은 0명이고 에이전트 병합에는 사용자 승인이 필요합니다. JSON 수정만으로 원격 설정은 변경되지 않습니다.
 
 이 파일과 `CODEOWNERS`만으로 원격 보호 설정이 활성화되지는 않습니다. 다음은 저장소 관리 화면에서 확인해야 합니다.
