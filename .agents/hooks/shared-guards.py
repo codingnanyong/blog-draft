@@ -11,6 +11,7 @@ Adapters translate these into their host's protocol:
 from __future__ import annotations
 
 import re
+import importlib.util
 import shlex
 import subprocess
 from pathlib import Path
@@ -20,11 +21,19 @@ LOWER_DEX = re.compile(r"\bNo\.\s?\d{3}\b")
 PUBLISHED = re.compile(r"^status:\s*published\s*$", re.MULTILINE)
 DESCRIPTION = re.compile(r'^description:\s*"(.*)"\s*$', re.MULTILINE)
 DESCRIPTION_MAX_BYTES = 140
-ENV_FILE = re.compile(r"(^|[\\/])\.env(\.[^\\/]*)?$")
+ENV_FILE = re.compile(r"(^|[\\/])\.env(\.[^\\/]*)?$", re.IGNORECASE)
+
+_SECRET_SPEC = importlib.util.spec_from_file_location(
+    "shared_secrets", Path(__file__).with_name("shared-secrets.py"),
+)
+if _SECRET_SPEC is None or _SECRET_SPEC.loader is None:
+    raise ImportError("Cannot load shared secret checks")
+secrets = importlib.util.module_from_spec(_SECRET_SPEC)
+_SECRET_SPEC.loader.exec_module(secrets)
 
 
 def _is_env_file(path: str) -> bool:
-    return bool(ENV_FILE.search(path)) and not path.endswith(".example")
+    return bool(ENV_FILE.search(path)) and not path.lower().endswith(".example")
 
 
 # --- shell commands -------------------------------------------------------
@@ -71,6 +80,7 @@ def check_push(args: list[str], cwd: str | None):
 
 
 def check_command(command: str, cwd: str | None = None):
+    approval = None
     for tokens in _segments(command):
         if tokens[0] == "cd" and len(tokens) > 1:
             cwd = str(Path(cwd or ".") / tokens[1])
@@ -78,6 +88,12 @@ def check_command(command: str, cwd: str | None = None):
         if tokens[0] == "git":
             args = tokens[1:]
             while args and args[0].startswith("-"):
+                hook_override = (
+                    args[0] == "-c" and len(args) > 1
+                    and args[1].lower().startswith("core.hookspath=")
+                ) or args[0].lower().startswith(("-ccore.hookspath=", "--config-env=core.hookspath="))
+                if hook_override:
+                    return "deny", "Do not override core.hooksPath for an individual Git command."
                 if args[0] == "-C" and len(args) > 1:
                     cwd = str(Path(cwd or ".") / args[1])
                 args = args[2:] if args[0] in {"-C", "-c"} else args[1:]
@@ -87,16 +103,20 @@ def check_command(command: str, cwd: str | None = None):
             if "--no-verify" in args or (sub == "commit" and "-n" in args):
                 return "deny", "Do not skip git hooks (--no-verify); fix what the hook reported."
             if sub == "push":
-                return check_push(args, cwd)
+                result = check_push(args, cwd)
+                if result[0] == "deny":
+                    return result
+                approval = result
+                continue
             if sub == "add" and any(_is_env_file(a) for a in args[1:]):
                 return "deny", ".env holds API keys and must never be committed."
             if sub == "tag" and any(a in {"-f", "--force", "-d", "--delete"} for a in args[1:]):
-                return "ask", "Moving or deleting a release tag changes a published release point. Confirm with the user."
+                approval = "ask", "Moving or deleting a release tag changes a published release point. Confirm with the user."
         if tokens[:3] == ["gh", "pr", "merge"]:
-            return "ask", "Merging is the user's decision. Confirm before merging a PR."
+            approval = "ask", "Merging is the user's decision. Confirm before merging a PR."
         if tokens[:2] == ["gh", "release"] and len(tokens) > 2 and tokens[2] in {"create", "edit", "delete", "upload"}:
-            return "ask", "Releases are public records. Confirm with the user."
-    return None
+            approval = "ask", "Releases are public records. Confirm with the user."
+    return approval
 
 
 # --- file changes ---------------------------------------------------------
@@ -106,6 +126,10 @@ def check_file_change(rel: str, new_text: str, old_text: str, *, overwrites_exis
     """rel is the repo-relative POSIX path of a file being created or modified."""
     if _is_env_file(rel):
         return "deny", ".env files hold local secrets and never go through an agent or a commit."
+    findings = secrets.find_secrets(new_text)
+    if findings:
+        kind, line = findings[0]
+        return "deny", f"Possible {kind} at line {line}; remove the value and rotate it if exposed."
     if rel.startswith("posts/") and "/images/" in rel and overwrites_existing:
         return "deny", f"{rel} already exists. Never overwrite an approved image; save a versioned sibling such as .v2.png."
     if not rel.endswith(".md"):

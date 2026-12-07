@@ -1,0 +1,31 @@
+name: Repository checks
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test guard behavior without external credentials
+        run: python3 -B tests/shared-test-repository.py
+      - name: Test PR credentials and safe retries without external credentials
+        run: python3 -B tests/shared-test-pr-preparation.py
+      - name: Test PR routing and review freshness without external credentials
+        run: node --test tests/shared-test-pr-automation.cjs
+      - name: Check repository content without external credentials
+        run: python3 -B .github/scripts/shared-check-repository.py

@@ -1,0 +1,12 @@
+# Executable entry points must work after Windows and Linux checkouts.
+*.sh text eol=lf
+/.agents/hooks/git/* text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary

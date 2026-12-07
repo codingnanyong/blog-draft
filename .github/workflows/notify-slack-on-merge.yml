@@ -5,10 +5,13 @@ on:
     types: [closed]
     branches: [develop, main]
 
+permissions: {}
+
 jobs:
   notify:
-    if: github.event.pull_request.merged == true
+    if: github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Post merge summary to Slack
         env:
@@ -21,6 +24,11 @@ jobs:
           HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
           MERGED_BY: ${{ github.event.pull_request.merged_by.login }}
         run: |
+          set -eu
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "SLACK_WEBHOOK_URL is not configured"
+            exit 1
+          fi
           linear_id=$(printf '%s\n%s\n%s' "$PR_TITLE" "$PR_BODY" "$HEAD_BRANCH" | \
             grep -oiE 'cod-[0-9]+' | head -n1 | tr '[:lower:]' '[:upper:]')
           linear_line=""
@@ -33,6 +41,7 @@ jobs:
 
           payload=$(jq -n --arg text "$text" '{text: $text}')
 
-          curl -sf -X POST -H 'Content-type: application/json' \
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 30 \
+            --proto '=https' -X POST -H 'Content-type: application/json' \
             --data "$payload" \
             "$SLACK_WEBHOOK_URL"

@@ -1,3 +1,3 @@
 #!/bin/sh
-# Keep this required Git hook filename unprefixed.
+# Required Git hook entrypoint; shared-run fails if checks cannot run.
 exec sh "$(git rev-parse --show-toplevel)/.agents/hooks/shared-run.sh" shared-git-hook pre-push

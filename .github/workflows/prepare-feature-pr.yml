@@ -14,6 +14,11 @@ on:
         description: Optional issue and PR title (defaults to the latest commit subject)
         required: false
         type: string
+      validate_only:
+        description: Check authentication without creating or changing issues or PRs
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -25,35 +30,26 @@ concurrency:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
-    env:
-      GH_TOKEN: ${{ secrets.GH_PAT }}
+      pull-requests: read
     steps:
-      - name: Require automation credentials
-        env:
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-        run: |
-          set -euo pipefail
-          [[ -n "$GH_TOKEN" ]] || {
-            echo "GH_PAT is required to create a PR whose checks run automatically"
-            exit 1
-          }
-          [[ -n "$LINEAR_API_KEY" ]] || {
-            echo "LINEAR_API_KEY is required to create or find the Linear issue"
-            exit 1
-          }
-
-      - uses: actions/checkout@v6
+      # Execute the automation helper from the protected integration branch,
+      # rather than the feature branch that is being prepared.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 1
-          ref: ${{ github.event_name == 'push' && github.sha || inputs.head }}
+          ref: develop
+          persist-credentials: false
 
       - name: Resolve branch metadata
         id: metadata
         env:
+          GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           PUSH_HEAD: ${{ github.ref_name }}
+          PUSH_SHA: ${{ github.sha }}
           DISPATCH_HEAD: ${{ inputs.head }}
           REQUESTED_TITLE: ${{ inputs.title }}
         run: |
@@ -71,7 +67,12 @@ jobs:
 
           title="$REQUESTED_TITLE"
           if [[ -z "$title" ]]; then
-            title="$(git log -1 --format=%s)"
+            commit_ref="$head"
+            if [[ "$EVENT_NAME" == "push" ]]; then
+              commit_ref="$PUSH_SHA"
+            fi
+            title="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${commit_ref}" \
+              --jq '.commit.message | split("\n")[0]')"
           fi
           title="$(printf '%s' "$title" | sed -E 's/^COD-[0-9]+[[:space:]]+//I')"
           [[ -n "$title" ]] || {
@@ -96,24 +97,61 @@ jobs:
 
       - name: Check for an existing PR
         id: existing_pr
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           HEAD_BRANCH: ${{ steps.metadata.outputs.head }}
-        run: |
-          set -euo pipefail
-          url="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/pulls" \
-            -f state=open \
-            -f head="${GITHUB_REPOSITORY_OWNER}:${HEAD_BRANCH}" \
-            --jq '.[0].html_url // ""')"
-          if [[ -n "$url" ]]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-            echo "url=$url" >> "$GITHUB_OUTPUT"
-            echo "PR already exists: $url"
-          else
-            echo "found=false" >> "$GITHUB_OUTPUT"
-          fi
+        with:
+          github-token: ${{ github.token }}
+          retries: 2
+          retry-exempt-status-codes: 400,401,403,404,422
+          script: |
+            // Read-only lookup also bootstraps this change through its existing
+            // PR before the new trusted helpers have landed on develop.
+            const { data } = await github.rest.pulls.list({
+              ...context.repo,
+              state: "open",
+              head: `${context.repo.owner}:${process.env.HEAD_BRANCH}`,
+              per_page: 2,
+            });
+            if (data.length > 1) throw new Error("Ambiguous open PRs; no writes performed");
+            core.setOutput("found", data.length ? "true" : "false");
+            core.setOutput("url", data[0]?.html_url || "");
+
+      - name: Select automation authentication
+        id: auth
+        if: steps.existing_pr.outputs.found == 'false' || inputs.validate_only == true
+        env:
+          AUTOMATION_APP_CLIENT_ID: ${{ vars.AUTOMATION_APP_CLIENT_ID }}
+          AUTOMATION_APP_PRIVATE_KEY: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python3 .github/scripts/shared-prepare-pr.py select-auth
+
+      - name: Create repository-scoped GitHub App token
+        id: app_token
+        if: steps.auth.outputs.mode == 'app'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ vars.AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: read
+          permission-issues: write
+          permission-pull-requests: write
+
+      - name: Validate credentials before any issue or PR mutation
+        id: preflight
+        if: steps.auth.outputs.mode != ''
+        env:
+          AUTH_MODE: ${{ steps.auth.outputs.mode }}
+          GH_TOKEN: ${{ steps.auth.outputs.mode == 'pat' && secrets.GH_PAT || steps.app_token.outputs.token }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+        run: python3 .github/scripts/shared-prepare-pr.py preflight
 
       - name: Ensure Linear issue
-        if: steps.existing_pr.outputs.found == 'false'
+        if: >-
+          steps.existing_pr.outputs.found == 'false' &&
+          steps.preflight.outputs.validated == 'true' && inputs.validate_only != true
         id: linear
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
@@ -134,9 +172,11 @@ jobs:
           echo "cycle=$(jq -r '.cycle // "none"' <<< "$result")" >> "$GITHUB_OUTPUT"
 
       - name: Ensure mirrored GitHub issue
-        if: steps.existing_pr.outputs.found == 'false'
+        if: >-
+          steps.existing_pr.outputs.found == 'false' &&
+          steps.preflight.outputs.validated == 'true' && inputs.validate_only != true
         id: github_issue
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           AUTOMATION_KEY: ${{ steps.metadata.outputs.automation_key }}
           HEAD_BRANCH: ${{ steps.metadata.outputs.head }}
@@ -144,7 +184,7 @@ jobs:
           LINEAR_ID: ${{ steps.linear.outputs.id }}
           LINEAR_URL: ${{ steps.linear.outputs.url }}
         with:
-          github-token: ${{ secrets.GH_PAT }}
+          github-token: ${{ steps.auth.outputs.mode == 'pat' && secrets.GH_PAT || steps.app_token.outputs.token }}
           script: |
             const marker = `<!-- pr-automation-key: ${process.env.AUTOMATION_KEY} -->`;
             const issues = await github.paginate(github.rest.issues.listForRepo, {
@@ -223,9 +263,11 @@ jobs:
             core.setOutput("action", action);
 
       - name: Create draft PR
-        if: steps.existing_pr.outputs.found == 'false'
+        if: >-
+          steps.existing_pr.outputs.found == 'false' &&
+          steps.preflight.outputs.validated == 'true' && inputs.validate_only != true
         id: pull_request
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           HEAD_BRANCH: ${{ steps.metadata.outputs.head }}
           ISSUE_TITLE: ${{ steps.metadata.outputs.title }}
@@ -233,7 +275,7 @@ jobs:
           LINEAR_URL: ${{ steps.linear.outputs.url }}
           GITHUB_ISSUE_NUMBER: ${{ steps.github_issue.outputs.number }}
         with:
-          github-token: ${{ secrets.GH_PAT }}
+          github-token: ${{ steps.auth.outputs.mode == 'pat' && secrets.GH_PAT || steps.app_token.outputs.token }}
           script: |
             const existing = await github.rest.pulls.list({
               owner: context.repo.owner,
@@ -259,6 +301,14 @@ jobs:
               "- [ ] 이미지 및 Markdown 상대경로 확인",
               "- [ ] 발행 전 최종 승인",
               "",
+              "## 자동 점검",
+              "",
+              "- Draft: Repository checks와 PR policy/metadata가 파일·규칙·이슈 연결을 검사합니다.",
+              "- Ready: 글·문서 변경은 Claude가 검토하고, Codex는 기존 GitHub 자동 리뷰 설정으로 검토합니다.",
+              "- 같은 커밋의 성공한 Claude 리뷰는 재사용합니다. 새 커밋의 리뷰는 별도로 확인합니다.",
+              `- [PR automation audit](https://github.com/${process.env.GITHUB_REPOSITORY}/actions/workflows/shared-pr-audit.yml)의 최신 Summary에서 현재 커밋의 리뷰·CI 증거를 확인합니다.`,
+              "- 자동 보고서의 생성 성공은 병합 승인이나 실제 발행 완료를 뜻하지 않습니다.",
+              "",
               "## Linear 이슈",
               "",
               `- ${process.env.LINEAR_URL}`,
@@ -279,7 +329,14 @@ jobs:
             core.setOutput("action", "created");
 
       - name: Write automation summary
+        if: always()
         env:
+          JOB_STATUS: ${{ job.status }}
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
+          AUTH_MODE: ${{ steps.auth.outputs.mode }}
+          AUTH_OUTCOME: ${{ steps.auth.outcome }}
+          APP_OUTCOME: ${{ steps.app_token.outcome }}
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
           EXISTING_PR_URL: ${{ steps.existing_pr.outputs.url }}
           PR_URL: ${{ steps.pull_request.outputs.url }}
           LINEAR_ID: ${{ steps.linear.outputs.id }}
@@ -290,7 +347,16 @@ jobs:
         run: |
           {
             echo "## Feature PR preparation"
-            if [[ -n "$EXISTING_PR_URL" ]]; then
+            echo "Preparation result: $JOB_STATUS (separate from PR content checks and review)"
+            echo "Authentication: ${AUTH_MODE:-not needed}; selection: $AUTH_OUTCOME; app token: $APP_OUTCOME; preflight: $PREFLIGHT_OUTCOME"
+            if [[ "$JOB_STATUS" != "success" ]]; then
+              echo "No success is claimed. Check the failed step for the service and credential name."
+              echo "401/403: fix credentials/access before retrying. Read-only 429/5xx/network failures have bounded retries."
+              echo "After a mutation failure, rerun this same branch so its existing issue/PR records can be reconciled."
+            elif [[ "$VALIDATE_ONLY" == "true" ]]; then
+              echo "Read-only credential validation passed; no issue or PR was changed."
+              echo "Read checks do not prove every PAT write permission; App permissions are requested when minting."
+            elif [[ -n "$EXISTING_PR_URL" ]]; then
               echo "Existing PR: $EXISTING_PR_URL"
             else
               echo "Linear: $LINEAR_ID ($LINEAR_ACTION, cycle $LINEAR_CYCLE)"
