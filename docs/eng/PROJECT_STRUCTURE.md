@@ -99,6 +99,18 @@ The audit is read-only: it does not change comments, issues, branches, reviews o
 
 Local files are not deployment. Verify live CI after an authorized push and merge; `issue_comment`/`workflow_run` refreshes activate once the workflow reaches the default branch. Preserve `feat/*` → `develop` → `main`. The report does not replace human approval, actual publication or a separate Security Review.
 
+### PR preparation authentication and recovery
+
+`Prepare feature PR` first finds open PRs with the read-only built-in `GITHUB_TOKEN`. An existing PR is reused without requiring PAT, App or Linear credentials. Credentials are selected only when creation is needed.
+
+- Preferred App path: set repository variable `AUTOMATION_APP_CLIENT_ID` and secret `AUTOMATION_APP_PRIVATE_KEY` together. Install the App on this repository with Contents read and Issues/Pull requests write. Each run mints a token scoped to this repository and revokes it at job completion.
+- If both App settings are absent, retain the `GH_PAT` compatibility path. The PAT needs the same repository permissions. Partial App configuration and App token/authentication failures do not silently fall back to PAT.
+- Before writes, validate GitHub repository/issue/PR reads and the Linear `viewer` through real API requests. Successful reads cannot prove every PAT write permission; check its configured permissions too. Never print credentials or response bodies.
+- Do not retry `401`/`403`; identify the credential/access setting to repair. Retry only read-only `429`/`5xx` and network failures, with bounded attempts. Never blindly repeat an ambiguous creation request; rerun the same branch to reconcile existing issues and PRs.
+- Manual `validate_only=true` checks credentials without changing issues or PRs. The Summary distinguishes preparation and failed stages from PR content checks/reviews. It does not turn failures into success or approve merge/publication.
+
+Helpers execute from protected `develop`. Bootstrap through existing PR #172, landing helpers and workflow together on develop, then syncing to main. The inline read-only PR lookup can reuse this bootstrap PR before the helpers are available. Token renewal, App installation and secret registration are separate from code deployment; run validation-only mode after the default branch is updated.
+
 ### Protections configured separately on GitHub
 
 This document and `CODEOWNERS` do not activate remote protections. Check the repository settings for:
@@ -106,7 +118,7 @@ This document and `CODEOWNERS` do not activate remote protections. Check the rep
 - Required PRs, restricted force pushes/deletions on `main` and `develop`, and required `PR policy` and `Repository checks` validation jobs.
 - Availability and activation of secret scanning and push protection. Revoke/rotate exposed keys before removing them.
 - Review of automation/policy changes listed in `.github/CODEOWNERS`. A solo author cannot approve their own PR; choose review requirements that fit the actual workflow.
-- A repository-scoped, expiring `GH_PAT` with only the required permissions; consider short-lived GitHub App tokens later.
+- App installation and secret registration, or renewal of a repository-scoped expiring `GH_PAT`. Code changes alone do not repair an invalid credential.
 - Action SHA updates reviewed through `feat/*` after upstream verification. Check branch/issue policy compatibility before enabling automated dependency PRs.
 
 Next, prioritize separating tracker reads from writes, previewing planned changes (`dry-run`), and validating publish transitions. The legacy `publish` helper marks the parent and Sprint complete together; use the existing publish-followup preflight before invoking it.

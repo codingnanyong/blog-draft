@@ -3,34 +3,28 @@
 from __future__ import annotations
 
 import json
+import importlib.util
 import os
+from pathlib import Path
+import re
 import sys
-import urllib.error
-import urllib.request
 from typing import Any
 
 LINEAR_API_URL = "https://api.linear.app/graphql"
+spec = importlib.util.spec_from_file_location("linear_api", Path(__file__).with_name("shared-api-client.py"))
+api = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(api)
 
 
 def graphql(query: str, variables: dict | None = None) -> dict:
-    request = urllib.request.Request(
-        LINEAR_API_URL,
-        data=json.dumps({"query": query, "variables": variables or {}}).encode(),
-        headers={
-            "Authorization": os.environ["LINEAR_API_KEY"],
-            "Content-Type": "application/json",
-        },
-        method="POST",
-    )
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return json.loads(response.read().decode())
-    except urllib.error.HTTPError as exc:
-        raise SystemExit(f"Linear HTTP {exc.code}; response body withheld. Check credentials and API limits.") from None
-    except urllib.error.URLError:
-        raise SystemExit("Linear network request failed; check connectivity.") from None
-    except (ValueError, UnicodeDecodeError):
-        raise SystemExit("Linear returned an invalid JSON response; body withheld.") from None
+        return api.request_json(
+            "Linear", LINEAR_API_URL, os.environ.get("LINEAR_API_KEY", ""), credential="LINEAR_API_KEY",
+            payload={"query": query, "variables": variables or {}},
+            read_only=bool(re.match(r"\s*(?:query\b|\{)", query)),
+        )
+    except api.ApiFailure as error:
+        raise SystemExit(str(error)) from None
 
 
 def data_or_die(body: dict) -> dict:
@@ -56,6 +50,8 @@ def select_project(nodes: list[dict[str, Any]], slug: str, name: str) -> dict[st
 
 
 def validate_issue(issue: dict[str, Any], team_id: str, project_id: str, *, allow_completed: bool = False) -> None:
+    if issue.get("archivedAt"):
+        raise SystemExit(f"Linear issue {issue['identifier']} is archived/deleted; restore the original before retrying.")
     if (issue.get("team") or {}).get("id") != team_id:
         raise SystemExit(f"Linear issue {issue['identifier']} is not in the configured team")
     if (issue.get("project") or {}).get("id") != project_id:
@@ -147,7 +143,7 @@ def main() -> None:
     project = select_project(projects, project_slug, project_name)
 
     fields = """
-      id identifier url title description
+      id identifier url title description archivedAt
       team { id key }
       project { id name url }
       state { id name type }

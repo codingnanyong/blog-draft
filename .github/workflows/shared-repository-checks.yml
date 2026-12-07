@@ -23,6 +23,8 @@ jobs:
           persist-credentials: false
       - name: Test guard behavior without external credentials
         run: python3 -B tests/shared-test-repository.py
+      - name: Test PR credentials and safe retries without external credentials
+        run: python3 -B tests/shared-test-pr-preparation.py
       - name: Test PR routing and review freshness without external credentials
         run: node --test tests/shared-test-pr-automation.cjs
       - name: Check repository content without external credentials

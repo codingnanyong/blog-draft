@@ -275,7 +275,7 @@ class ApiErrorTests(unittest.TestCase):
     def test_http_error_does_not_disclose_response(self):
         marker = "sensitive-response-fixture"
         error = urllib.error.HTTPError("https://api.linear.app/graphql", 401, "unauthorized", {}, io.BytesIO(marker.encode()))
-        with patch.dict(os.environ, {"LINEAR_API_KEY": "replace-me"}), patch.object(linear_helper.urllib.request, "urlopen", side_effect=error):
+        with patch.dict(os.environ, {"LINEAR_API_KEY": "replace-me"}), patch.object(linear_helper.api.urllib.request, "urlopen", side_effect=error):
             with self.assertRaises(SystemExit) as raised:
                 linear_helper.graphql("query { viewer { id } }")
         self.assertIn("401", str(raised.exception))
