@@ -35,6 +35,36 @@ git_hook = load("test_git_hook", ".agents/hooks/shared-git-hook.py")
 codex = load("test_codex_guard", ".agents/hooks/codex-guard.py")
 checks = load("test_checks", ".github/scripts/shared-check-repository.py")
 linear_helper = load("test_linear_helper", ".github/scripts/ensure_linear_issue.py")
+claude_check = load("test_claude_check", ".github/scripts/shared-check-claude-review.py")
+
+
+class ClaudeExecutionTests(unittest.TestCase):
+    def test_skipped_action_has_no_execution_evidence(self):
+        with self.assertRaises(ValueError):
+            claude_check.validate_execution("", tempfile.gettempdir())
+
+    def test_only_an_actual_success_result_passes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "execution.json"
+            path.write_text(json.dumps([{"type": "result", "subtype": "success", "is_error": False}]), encoding="utf-8")
+            claude_check.validate_execution(str(path), folder)
+            for turns in ([], {}, [{"type": "system"}], [{"type": "result", "subtype": "success", "is_error": True}]):
+                path.write_text(json.dumps(turns), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    claude_check.validate_execution(str(path), folder)
+
+    def test_invalid_output_is_not_disclosed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "execution.json"
+            path.write_text("sensitive-response-fixture", encoding="utf-8")
+            with self.assertRaises(ValueError) as raised:
+                claude_check.validate_execution(str(path), folder)
+            self.assertNotIn("sensitive-response-fixture", str(raised.exception))
+
+    def test_evidence_cannot_be_read_outside_runner_temp(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(ValueError):
+                claude_check.validate_execution(__file__, folder)
 
 
 class GuardTests(unittest.TestCase):

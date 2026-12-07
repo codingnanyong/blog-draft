@@ -27,11 +27,21 @@ function run(path = policy.CLAUDE_WORKFLOW, overrides = {}) {
   return { id: 10, head_sha: sha, path, status: "completed", conclusion: "success", event: "pull_request",
     pull_requests: [{ number: 171 }], ...overrides };
 }
+function reviewedJob() {
+  return { name: "Claude content review", conclusion: "success",
+    steps: [{ name: "Verify completed content review", conclusion: "success" }] };
+}
 function fake(options = {}) {
   const calls = [];
   let prReads = 0;
   const endpoint = name => Object.assign(() => {}, { endpoint: name });
   const github = { rest: {
+    repos: { get: async () => ({ data: { default_branch: "main" } }),
+      getContent: async params => {
+        calls.push(["repos.getContent", params]);
+        if (options.workflowError) throw options.workflowError;
+        return { data: { sha: options.workflowMismatch && params.ref === "main" ? oldSha : sha } };
+      } },
     pulls: { get: async params => { calls.push(["pulls.get", params]); return { data: options.prSequence?.[prReads++] || options.pr || pr() }; },
       listFiles: endpoint("files"), list: endpoint("prs") },
     issues: { get: async params => { calls.push(["issues.get", params]); if (options.issueError) throw options.issueError; return { data: options.issue || mirror() }; },
@@ -147,12 +157,12 @@ test("successful workflow with a skipped Claude job is not review evidence", asy
 });
 
 test("completed review is reusable after a later deduplicated workflow", async () => {
-  const { github } = fake({ jobs: { 10: [{ name: "review", conclusion: "success" }], 11: [{ name: "Claude content review", conclusion: "skipped" }] } });
+  const { github } = fake({ jobs: { 10: [reviewedJob()], 11: [{ name: "Claude content review", conclusion: "skipped" }] } });
   assert.equal((await api.claudeReview(github, repo, pr(), [run(), run(undefined, { id: 11 })])).state, "completed");
 });
 
 test("review from another PR or from a prior head is not reused", async () => {
-  const { github } = fake({ jobs: { 10: [{ name: "review", conclusion: "success" }] } });
+  const { github } = fake({ jobs: { 10: [reviewedJob()] } });
   assert.equal((await api.claudeReview(github, repo, pr(), [run(undefined, { pull_requests: [{ number: 99 }] })])).state, "missing");
   assert.equal((await api.claudeReview(github, repo, pr(), [run(undefined, { head_sha: oldSha })])).state, "missing");
 });
@@ -166,7 +176,7 @@ test("draft routing never starts an AI review or enumerates prior runs", async (
 });
 
 test("completed current-commit content review avoids another Claude invocation", async () => {
-  const { github } = fake({ runs: [run()], jobs: { 10: [{ name: "review", conclusion: "success" }] } });
+  const { github } = fake({ runs: [run()], jobs: { 10: [reviewedJob()] } });
   const core = coreStub();
   await api.classify(github, context(), core);
   assert.equal(core.outputs.review, "false");
@@ -212,12 +222,35 @@ test("a head change during audit invalidates the report snapshot", async () => {
 
 test("the complete read-only audit combines current reviews and all configured checks", async () => {
   const runs = [run(), ...policy.CHECK_WORKFLOWS.map(([, path], index) => run(path, { id: 20 + index }))];
-  const { github } = fake({ runs, comments: [codexComment()], jobs: { 10: [{ name: "Claude content review", conclusion: "success" }] } });
+  const { github } = fake({ runs, comments: [codexComment()], jobs: { 10: [reviewedJob()] } });
   const report = await api.inspect(github, repo, 171);
   assert.equal(report.state, "ready-for-human-review");
   assert.equal(report.checks.length, 3);
   assert.equal(report.codex.security.state, "missing");
   assert.match(policy.renderReport(report), new RegExp(sha));
+});
+
+test("a green action without verified execution cannot satisfy content review", async () => {
+  const unverified = { name: "Claude content review", conclusion: "success" };
+  const failedVerification = reviewedJob(); failedVerification.steps[0].conclusion = "failure";
+  for (const job of [unverified, failedVerification]) {
+    const { github } = fake({ jobs: { 10: [job] } });
+    assert.equal((await api.claudeReview(github, repo, pr(), [run()])).state, "missing");
+  }
+});
+
+test("a workflow differing from the default branch waits without claiming a review", async () => {
+  const { github } = fake({ workflowMismatch: true });
+  const core = coreStub(); await api.classify(github, context(), core);
+  assert.equal(core.outputs.review, "false");
+});
+
+test("missing workflow waits but authentication errors fail routing", async () => {
+  const absent = fake({ workflowError: { status: 404 } });
+  const core = coreStub(); await api.classify(absent.github, context(), core);
+  assert.equal(core.outputs.review, "false");
+  const denied = fake({ workflowError: { status: 403 } });
+  await assert.rejects(api.classify(denied.github, context(), coreStub()));
 });
 
 test("404 mirror becomes a policy error but authentication failure remains an error", async () => {

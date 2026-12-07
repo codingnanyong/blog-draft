@@ -31,6 +31,21 @@ async function runsFor(github, repo, sha) {
   return github.paginate(github.rest.actions.listWorkflowRunsForRepo, { ...repo, head_sha: sha, per_page: 100 });
 }
 
+async function contentWorkflowReady(github, context, pr) {
+  const { data: repository } = await github.rest.repos.get(context.repo);
+  const read = ref => github.rest.repos.getContent({ ...context.repo, path: policy.CLAUDE_WORKFLOW, ref });
+  try {
+    const [head, base] = await Promise.all([read(pr.head.sha), read(repository.default_branch)]);
+    if (typeof head.data.sha !== "string" || typeof base.data.sha !== "string") {
+      throw new Error("Claude workflow identity could not be verified");
+    }
+    return head.data.sha === base.data.sha;
+  } catch (error) {
+    if (error.status === 404) return false;
+    throw error;
+  }
+}
+
 async function claudeReview(github, repo, pr, runs, excludeRunId) {
   const candidates = policy.newestRuns(runs).filter(run => run.id !== Number(excludeRunId)
     && run.head_sha === pr.head.sha && policy.workflowPath(run) === policy.CLAUDE_WORKFLOW
@@ -41,7 +56,8 @@ async function claudeReview(github, repo, pr, runs, excludeRunId) {
     if (run.conclusion !== "success") continue;
     const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun,
       { ...repo, run_id: run.id, filter: "latest", per_page: 100 });
-    if (jobs.some(job => ["review", "Claude content review"].includes(job.name) && job.conclusion === "success")) {
+    if (jobs.some(job => ["review", "Claude content review"].includes(job.name) && job.conclusion === "success"
+      && job.steps?.some(step => step.name === "Verify completed content review" && step.conclusion === "success"))) {
       return { state: "completed", detail: "Content review job succeeded on current commit" };
     }
     // A successful workflow with a skipped review job is not a review. A later
@@ -62,11 +78,14 @@ async function classify(github, context, core) {
   requireCompleteFiles(pr, files);
   const scope = policy.classifyFiles(files);
   let reviewed = false;
+  let workflowReady = true;
   if (scope.content && !pr.draft) {
+    workflowReady = await contentWorkflowReady(github, context, pr);
+    if (!workflowReady) core.info("Content review pending: Claude workflow must first match the default branch; no review is claimed");
     const previous = await claudeReview(github, context.repo, pr, await runsFor(github, context.repo, pr.head.sha), context.runId);
     reviewed = previous.state === "completed";
   }
-  core.setOutput("review", String(scope.content && !pr.draft && !reviewed));
+  core.setOutput("review", String(scope.content && !pr.draft && workflowReady && !reviewed));
   core.setOutput("head_sha", pr.head.sha);
   core.setOutput("scope", scope.scope);
   core.info(`Scope=${scope.scope}; draft=${pr.draft}; current-commit content review=${reviewed}`);
@@ -92,4 +111,4 @@ async function inspect(github, repo, number) {
   return report;
 }
 
-module.exports = { pullContext, filesFor, runsFor, claudeReview, classify, inspect };
+module.exports = { pullContext, filesFor, runsFor, contentWorkflowReady, claudeReview, classify, inspect };

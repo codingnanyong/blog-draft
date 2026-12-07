@@ -41,6 +41,10 @@ or publishes anything.
   changes, report an unknown result rather than guessing from natural-language comments.
 - A successful Claude workflow is evidence only if its actual review job succeeded.
   A skipped job, a draft run or a review on another PR is not a completed content review.
+- Require the successful execution-verification step too: the upstream action can return
+  green after skipping a workflow that differs from the default branch. During that
+  bootstrap, report content review as pending; preserve the provider's authentication
+  checks and verify a real review after the reviewed workflow lands on main.
 - Paginate file, run, job and comment lists; fail an incomplete changed-file listing.
   If the PR moves during inspection, mark the snapshot superseded.
 - Report `draft`, `waiting`, `attention`, `superseded`, or `ready-for-human-review`.
