@@ -169,6 +169,10 @@ class PreflightTests(unittest.TestCase):
             ) as call:
                 prepare.preflight()
             self.assertEqual(call.call_count, 4)
+            self.assertEqual(
+                [item.args[1] for item in call.call_args_list[:3]],
+                [URL, URL + "/issues?per_page=1", URL + "/pulls?per_page=1"],
+            )
             self.assertTrue(all(item.kwargs["read_only"] for item in call.call_args_list))
             self.assertEqual(output.read_text(), "validated=true\n")
 
