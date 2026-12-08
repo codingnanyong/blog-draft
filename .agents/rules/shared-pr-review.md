@@ -32,6 +32,11 @@ review-bot summary changes and completion of the existing CI workflows. The work
 never posts comments, creates/replaces issues, changes review state, enables auto-merge
 or publishes anything.
 
+- Resolve open same-repository PRs before starting the audit job. Workflow-completion
+  events must match the current head SHA; skip closed PRs and unrelated protected-branch
+  push runs. Group audit jobs by resolved PR number across event types. Read the audit
+  implementation from the default branch; its new resolver activates on main.
+
 - Match `feat/cod-<n>-*`, the PR's `COD-<n>` title, its Linear close reference, and the
   open GitHub mirror issue. Independent `feat/<slug>` branches still use the existing
   provisioning workflow. `develop` → `main` keeps the existing mirror exemption.
