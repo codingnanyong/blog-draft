@@ -42,7 +42,7 @@ function fake(options = {}) {
         if (options.workflowError) throw options.workflowError;
         return { data: { sha: options.workflowMismatch && params.ref === "main" ? oldSha : sha } };
       } },
-    pulls: { get: async params => { calls.push(["pulls.get", params]); return { data: options.prSequence?.[prReads++] || options.pr || pr() }; },
+    pulls: { get: async params => { calls.push(["pulls.get", params]); if (options.prError) throw options.prError; return { data: options.prSequence?.[prReads++] || options.pr || pr() }; },
       listFiles: endpoint("files"), list: endpoint("prs") },
     issues: { get: async params => { calls.push(["issues.get", params]); if (options.issueError) throw options.issueError; return { data: options.issue || mirror() }; },
       listComments: endpoint("comments") },
@@ -272,6 +272,44 @@ test("manual audit accepts only a numeric PR ID", async () => {
   const { github } = fake();
   await assert.rejects(audit.targetPrs(github, context({ eventName: "workflow_dispatch", payload: { inputs: { pr_number: "171; anything" } } })));
   assert.deepEqual(await audit.targetPrs(github, context({ eventName: "workflow_dispatch", payload: { inputs: { pr_number: "171" } } })), [171]);
+});
+
+test("audit resolver excludes closed, foreign and stale linked PRs", async () => {
+  const value = context({ eventName: "workflow_run", payload: { workflow_run: {
+    head_repository: { full_name: repository }, head_sha: sha,
+    pull_requests: [{ number: 171 }, { number: 171 }],
+  } } });
+  for (const current of [pr({ state: "closed" }), pr({ head: { sha: oldSha, repo: { full_name: repository } } }),
+    pr({ head: { sha, repo: { full_name: "someone/fork" } } })]) {
+    assert.deepEqual(await audit.targetPrs(fake({ pr: current }).github, value), []);
+  }
+  const ready = fake();
+  assert.deepEqual(await audit.targetPrs(ready.github, value), [171]);
+  assert.equal(ready.calls.filter(([name]) => name === "pulls.get").length, 1);
+});
+
+test("audit resolver skips vanished PRs but fails authentication errors", async () => {
+  assert.deepEqual(await audit.targetPrs(fake({ prError: { status: 404 } }).github, context()), []);
+  await assert.rejects(audit.targetPrs(fake({ prError: { status: 403 } }).github, context()));
+  assert.deepEqual(await audit.targetPrs(fake({ pr: pr({ state: "closed" }) }).github, context()), []);
+});
+
+test("audit resolver exports an empty matrix for events without open PRs", async () => {
+  const core = coreStub();
+  await audit.resolve({ github: fake({ pr: pr({ state: "closed" }) }).github, context: context(), core });
+  assert.equal(core.outputs.prs, "[]");
+  assert.equal(core.writes, 1);
+  const ready = coreStub();
+  await audit.resolve({ github: fake().github, context: context(), core: ready });
+  assert.equal(ready.outputs.prs, "[171]");
+});
+
+test("matrix audit inspects only its resolved PR and validates the number", async () => {
+  const core = coreStub();
+  const value = context({ eventName: "workflow_run", payload: {} });
+  await audit.run({ github: fake().github, context: value, core, number: 171 });
+  assert.match(core.chunks.join(""), /PR #171/);
+  await assert.rejects(audit.run({ github: fake().github, context: value, core, number: "171" }));
 });
 
 test("report escapes PR-controlled Markdown and never calls mutation APIs", async () => {

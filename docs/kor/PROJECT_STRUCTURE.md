@@ -66,6 +66,10 @@ Codex는 Bash와 `apply_patch`를 전용 어댑터로 검사합니다. 새 프�
 
 ### GitLens와 GitKraken 활용
 
+macOS의 **GitKraken Desktop**에서는 `Open repository`로 로컬 저장소를 엽니다. 상단에서 저장소·현재 브랜치를 확인하고, 가운데 그래프의 커밋을 선택해 변경 파일과 병합 이력을 확인합니다. GitHub 연결 없이도 로컬 이력을 볼 수 있습니다. 실제 PR 검사는 GitHub → 해당 PR → **Checks**, 실행 기록은 **Actions**에서 확인합니다. Desktop 설치만으로 에이전트 활동 훅·MCP 연결이 검증되는 것은 아닙니다.
+
+아래 표는 편집기 확장인 **GitLens**의 안내입니다. `gk.exe`는 Windows 예시이므로 macOS에 그대로 적용하지 않습니다.
+
 | 목적 | 보는 위치 | 활용 방법 |
 | --- | --- | --- |
 | 현재 수정 검토 | GitLens Commit Graph 맨 위 `WIP` → 아래 `Working Changes`의 파일 목록 | 파일을 선택해 변경 전후 비교. 체크박스는 staging 동작이므로 단순 열람과 구분 |
@@ -79,6 +83,8 @@ MCP 연결은 에이전트가 Git 도구를 호출하는 경로이고, 훅 연�
 참고: [Codex 훅](https://learn.chatgpt.com/docs/hooks), [GitLens 시작 가이드](https://help.gitkraken.com/gitlens/gitlens-start-here/).
 
 ### PR 자동 점검
+
+감사 실행은 먼저 열린 동일 저장소 PR을 찾고, 워크플로 완료 이벤트의 커밋이 현재 PR과 일치하는지 확인합니다. 대상이 없으면 감사 작업을 생략하고, 대상이 있으면 이벤트 종류와 관계없이 PR 번호로 실행을 묶습니다. 닫힌 PR과 `main`·`develop`의 단순 push 완료에는 전체 감사를 반복하지 않습니다. 구현은 기본 브랜치에서 읽으므로 새 필터의 전체 적용은 `main` 병합 후 확인합니다.
 
 반복 점검은 연결된 도구와 기존 자동화로 먼저 수행합니다. Claude는 글·문서, Codex는 중요 오류·규칙·자동화 위험, CI는 코드로 판정 가능한 조건을 담당합니다. 자세한 정책은 [공용 PR 리뷰 규칙](../../.agents/rules/shared-pr-review.md)에 있습니다.
 
@@ -112,6 +118,10 @@ MCP 연결은 에이전트가 Git 도구를 호출하는 경로이고, 훅 연�
 헬퍼는 보호된 `develop`에서 실행합니다. 최초 도입은 기존 PR #172를 통해 `develop`에 헬퍼와 워크플로를 함께 반영한 뒤 `main`으로 전달합니다. 열린 PR 조회는 인라인 읽기 작업이라 이 도입 PR에서도 새 헬퍼 없이 재사용할 수 있습니다. 실제 토큰 교체·App 설치와 시크릿 등록은 코드 배포와 별도로 수행하고, 기본 브랜치 반영 후 검증 전용 실행으로 확인합니다.
 
 ### GitHub에서 별도로 설정할 보호 기능
+
+같은 날 GitHub Secret scanning과 push protection도 활성화하고 API로 `enabled` 상태를 확인했습니다. 과거 경고 검토가 끝났다는 뜻은 아닙니다. 2026-12-08 재확인에서 `GH_PAT`는 401 실패 #87 이후 갱신됐고 검증 #88은 조회에 성공한 것으로 확인했습니다. 이후 #92는 인증 만료가 아니라 preflight 요청 주소의 HTTP 404로 실패했으며 주소 수정은 PR #176으로 반영됐습니다. 기존 PR을 재사용한 #93과 달리, [개선 브랜치 실행](https://github.com/codingnanyong/blog-draft/actions/runs/48065705978)은 실제 인증 사전 검사와 Linear COD-538·GitHub #178·Draft PR #179의 새 생성을 성공시켰습니다. 이는 해당 생성 경로의 검증이며 모든 토큰 권한이나 향후 유효성을 보장하지 않습니다.
+
+2026-12-07에 [shared-protected-branches](https://github.com/codingnanyong/blog-draft/rules/28937141)를 활성화하고 두 브랜치의 적용 규칙을 API로 확인했습니다. 설정 원본은 [shared-branch-rules.json](../../.github/shared-branch-rules.json)입니다. PR 경유, force push·삭제 제한, 리뷰 스레드 해소와 최신 기준 브랜치에 대한 `validate`·`validate-flow`·`apply-metadata` 통과를 요구합니다. 검사 제공자는 GitHub Actions이며 우회 대상은 없습니다. 1인 운영의 필수 승인 인원은 0명이고 에이전트 병합에는 사용자 승인이 필요합니다. JSON 수정만으로 원격 설정은 변경되지 않습니다.
 
 이 파일과 `CODEOWNERS`만으로 원격 보호 설정이 활성화되지는 않습니다. 다음은 저장소 관리 화면에서 확인해야 합니다.
 
