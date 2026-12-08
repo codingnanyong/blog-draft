@@ -119,7 +119,7 @@ Helpers execute from protected `develop`. Bootstrap through existing PR #172, la
 
 ### Protections configured separately on GitHub
 
-GitHub secret scanning and push protection were also enabled that day and verified as `enabled` through the API. This does not establish that historical alerts were reviewed or credentials rotated. `GH_PAT` has not been updated since the failed 401 run, so recovery of authentication for new PR creation remains separate work.
+GitHub secret scanning and push protection were also enabled that day and verified as `enabled` through the API. This does not establish that historical alerts were reviewed. On 2026-12-08, rechecking confirmed that `GH_PAT` was updated after the 401 failure in run #87 and validation run #88 completed reads successfully. Run #92 subsequently failed with HTTP 404 at the preflight URL, rather than an expired credential; PR #176 delivered the URL correction. Distinguish run #93's successful reuse of an existing PR from successful creation of a new issue and PR.
 
 On 2026-12-07, [shared-protected-branches](https://github.com/codingnanyong/blog-draft/rules/28937141) was activated and its effective rules were verified through the API for both branches. The configuration is [shared-branch-rules.json](../../.github/shared-branch-rules.json). It requires PRs, prevents force pushes and deletion, requires resolved review threads, and requires up-to-date `validate`, `validate-flow`, and `apply-metadata` checks from GitHub Actions. There are no bypass actors. The required approval count is zero for solo operation; agents still need user approval to merge. Editing the JSON does not update remote settings.
 
