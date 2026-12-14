@@ -1,27 +1,80 @@
 ---
-title: ""
+title: "Codigdex #NN — {Topic}"
 description: ""
-tags: []
+tags: [codigdex]
 date: YYYY-MM-DD
 status: draft
 ---
 
-# Title
+<!--
+MEDIUM FORMAT: Do not use Markdown tables or HTML tables in this English manuscript.
+Convert each Korean table to a bulleted list, preserving all items and meaning. Keep literal code examples unchanged.
+Replace all placeholders and writing instructions before review.
+Confirm chapter #NN, specimen NO.NNN, names, traits, and any next-topic preview against the game and roadmap.
+Keep description within 140 UTF-8 bytes, date on the planned publication Monday, and status as draft.
+Add as many explanatory images as needed and number body images 01, 02, … in reading order, matching Korean.
+Image paths below are examples. Replace NN-registration with the actual final number; generate and place the registration card last.
+Link sources in the relevant observation and do not invent personal experiences or results.
+-->
 
-## Introduction
+# Codigdex #NN — {Topic}
 
-Describe the background and what the reader will get out of the post.
+![{Cover describing this topic and specimen}](./images/thumbnail.en.png)
 
-## Body
+{Connect the previous observation to this topic and introduce the question being explored.}
 
-Write the content.
+![An encounter with {specimen name}](./images/01-encounter.en.png)
 
-![Image description](./images/01-body-image.png)
+---
 
-## Closing
+## Specimen info
 
-Summarize the key points and note next steps or references.
+- Dex number: NO.NNN
+- Name: {Specimen name confirmed in the game}
+- Type: {Type}
+- Trait: {Trait confirmed in the game}
+- Encounter rate: {Description}
+- Risk: {Description}
 
-## References
+---
 
-- [Reference](https://example.com)
+## First impression
+
+{Describe the first impression and questions in the voice of a learning log.}
+
+---
+
+## Observation 1 — {first question}
+
+{Explain the mental model before commands or code. Include the environment, example, and expected result where needed.}
+
+![{Diagram explaining the first concept}](./images/02-concept.en.png)
+
+---
+
+## Observation 2 — {second question}
+
+{Explain the sequence or comparison and check it with a concrete example.}
+
+![{Diagram explaining the change or process}](./images/03-process.en.png)
+
+<!-- Add observations and explanatory images as needed, then number all body images in reading order. -->
+
+---
+
+## Summary
+
+- {A key observation}
+- {A distinction or reminder for the next experiment}
+
+---
+
+## Codigdex note
+
+{Describe what changed in the understanding of this specimen and any remaining question.}
+
+<!-- Preview the next topic before the registration image only when confirmed by the game, roadmap, or user. -->
+
+Registered in Codigdex. **NO.NNN {Specimen name}** — {trait}. {Meaning of this slot or the completed chapter}.
+
+![NO.NNN {Specimen name} registration card — {type, trait, and chapter progress}](./images/NN-registration.en.png)
