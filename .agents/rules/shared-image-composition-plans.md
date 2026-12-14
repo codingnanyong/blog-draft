@@ -64,7 +64,7 @@ Use this file with `shared-images.md`. It records the composition decisions that
 
 Body images are numbered in reading order, so the registry columns name roles rather than file numbers. Through NO.015 the registration file is `04` and extra images are `05`+; from NO.016 the registration card takes the last number. English assets reuse the same composition and replace text only. `thumbnail` files are publication covers even when older Markdown does not embed them in the body.
 
-| Specimen | Thumbnail | 01 encounter | 02 concept | 03 process | 04 registration | 05+ explanatory |
+| Specimen | Thumbnail | Encounter | Concept | Process | Registration (last) | Explanatory (as needed) |
 | --- | --- | --- | --- | --- | --- | --- |
 | NO.001 Git Sprout | First Git observation with explorer, field guide, and Git Sprout | Wild Git encounter | Working tree / staging / local repository | `add → commit → push` | Git Sprout alone on blank cream; 1/5 | — |
 | NO.002 Branch Twins | Branch and merge topic cover | Branch and Merge appear together | Branch as parallel worlds from one starting point | Merge combines another timeline into the current branch | Branch Twins alone on blank cream; 2/5 | — |
