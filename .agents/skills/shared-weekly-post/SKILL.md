@@ -13,7 +13,7 @@ Rules that apply throughout: `.agents/rules/shared-series-voice.md`, `shared-pos
 3. **Read before writing.** Read `docs/kor/WORKFLOW.md`, `templates/shared-post-template.ko.md`, `templates/shared-post-template.en.md`, and the most recent post in the same chapter (both languages).
 4. **Create the folder.** Create `posts/YYYY/MM/#NNN_<slug>/` from the templates and set `date` to the publish Monday and `status: draft`.
 5. **Korean draft first** (`index.ko.md`). Write the mental model before commands; end with the registration section.
-6. **English localization** (`index.en.md`). Keep the same structure, code, and image sequence.
+6. **English localization** (`index.en.md`). Keep the same structure, code, and image sequence. Medium manuscripts must not use Markdown or HTML tables: convert Korean tables to bulleted lists while preserving every item and its meaning. Keep actual code examples unchanged. The English template carries the same restriction.
 7. **Check accuracy.** Verify every command and technical claim, and do not invent experiences.
 8. **Images.** Run the `shared-weekly-images` skill: thumbnail and the four role images per language, plus explanatory images wherever they improve readability, numbered in reading order.
 9. **Review.** In Claude Code, delegate a mechanical check to the `claude-post-checker` agent; in Codex, run the same checklist directly or through an available subagent. Fix the findings, then hand the draft to the user for review.

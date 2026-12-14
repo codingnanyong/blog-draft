@@ -28,4 +28,4 @@ paths:
 - Write `index.en.md` as a natural localization that preserves the Korean article's meaning, structure, code, and image sequence.
 - Reuse the established vocabulary from `docs/eng/ROADMAP.md`: specimen (개체), encounter (조우/만남), observation (관찰), and "dex" as the common noun.
 - Localize other coined Korean terms into natural English coinages rather than transliterations.
-- Medium does not render Markdown tables. In `index.en.md`, rewrite any table from the Korean article as a bulleted list (for example, `` - `Tab`: move to the next focusable element. ``); the Korean file may keep the table for Velog.
+- English manuscripts target Medium and must use a table-free layout. Do not use Markdown tables or HTML tables in `index.en.md` or the English post template. Rewrite Korean tables as bulleted lists (for example, `` - `Tab`: move to the next focusable element. ``), preserving every item and its meaning. The Korean manuscript may keep tables for Velog. This restriction applies to publication manuscripts, not internal roadmap tables or literal code examples.
