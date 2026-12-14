@@ -43,14 +43,14 @@ Use this file with `shared-images.md`. It records the composition decisions that
 - Keep arrows and states unambiguous; do not mix a battle UI into the diagram.
 - Match the order and meaning of the post's numbered procedure. Do not insert a setup command as a numbered action when the prose step is a verification or decision.
 
-### 05+ — explanatory (optional, unlimited)
+### Explanatory (optional, unlimited)
 
 - Canvas: square `1:1`, laid out like `02` (comparison) or `03` (flow).
 - Purpose: make one step, comparison, or pitfall in the prose easier to read. Readability outranks a low image count.
 - Content: the post's own example names, paths, and commands; one framed title and one short takeaway panel.
-- Placement: next to the paragraph it explains, numbered in reading order, always before the `04` registration card.
+- Placement: next to the paragraph it explains, numbered in reading order with the other body images, always before the registration card.
 
-### 04 — registration
+### Registration (last number)
 
 - Canvas: square `1:1` registration card with a thick black/orange frame.
 - Header: black `코딩 도감 등록` panel or its English localization.
@@ -62,7 +62,7 @@ Use this file with `shared-images.md`. It records the composition decisions that
 
 ## Current composition registry
 
-English assets reuse the same composition and replace text only. `thumbnail` files are publication covers even when older Markdown does not embed them in the body.
+Body images are numbered in reading order, so the registry columns name roles rather than file numbers. Through NO.015 the registration file is `04` and extra images are `05`+; from NO.016 the registration card takes the last number. English assets reuse the same composition and replace text only. `thumbnail` files are publication covers even when older Markdown does not embed them in the body.
 
 | Specimen | Thumbnail | 01 encounter | 02 concept | 03 process | 04 registration | 05+ explanatory |
 | --- | --- | --- | --- | --- | --- | --- |

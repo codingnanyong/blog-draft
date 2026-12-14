@@ -21,7 +21,8 @@ paths:
 
 ## Images
 
-- Every weekly post has at least five images per language: one thumbnail plus the four role images `01`–`04`. Readability comes first, so add explanatory images numbered from `05` upward wherever a picture makes a step easier to follow; there is no upper limit. Place each one next to the paragraph it explains. The `04` registration card always stays last. English assets use the same filename with `.en.png`.
+- Every weekly post has at least five images per language: one thumbnail plus four role images (encounter, first concept, process, registration card). Readability comes first, so add explanatory images wherever a picture makes a step easier to follow; there is no upper limit. Place each one next to the paragraph it explains.
+- Number body images `01`, `02`, `03`, … in the order they appear in the post, with no gaps. The encounter is always `01` and the registration card always takes the last number (`04` with no extra images, `05` with one, and so on). The filename slug names the role, e.g. `05-script-spark-registration.png`. Posts up to NO.015 keep their old numbering (registration fixed at `04`, extra images `05`+); NO.016 onward use reading order. English assets use the same filename with `.en.png`.
 - Store images in the post's own `images/` directory; never leave a referenced final asset only in a temporary directory.
 - Never overwrite an existing image (enforced by a hook). Save a replacement as a versioned sibling such as `.v2.png`.
 - After adding images, update the Markdown image paths and meaningful alt text, and confirm every image reference resolves to an existing file.
