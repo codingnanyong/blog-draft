@@ -19,7 +19,7 @@ The step-by-step generation procedure is the `shared-weekly-images` skill. This 
 
 ## Canonical references (Git chapter)
 
-When a later image is explicitly approved by the user, it becomes an additional reference for the same numbered role.
+When a later image is explicitly approved by the user, it becomes an additional reference for the same visual role, regardless of its filename number.
 
 - Thumbnail: the most recently approved `thumbnail*.png` plus `posts/2026/09/#001_git/images/thumbnail.v2.png`.
 - `01`: `posts/2026/09/#001_git/images/01-git-encounter.v2.png`, `posts/2026/09/#002_branch-merge/images/01-branch-merge-encounter.png`.
@@ -27,7 +27,7 @@ When a later image is explicitly approved by the user, it becomes an additional 
 - `03`: `posts/2026/09/#001_git/images/03-git-basic-flow.v2.png`, `posts/2026/09/#002_branch-merge/images/03-merge-timelines.png`.
 - Registration card: `posts/2026/09/#001_git/images/04-git-sprout-registration.v2.png`, `posts/2026/09/#002_branch-merge/images/04-branch-twins-registration.v2.png`.
 
-## Numbered templates
+## Visual role templates
 
 - `thumbnail`: wide landscape near `1.91:1`. A large readable series/topic title and one clear scene, with safe margins for Velog and Medium cards. It may be more detailed than body images but uses the same characters and palette.
 - `01 — encounter`: square `1:1`, intentionally sparse classic RPG battle screen. Specimen name, `Lv.<week>`, and one HP bar at the upper left; explorer at the lower left; one or two simple topic specimens at the upper right; one large double-border dialogue box across the bottom. No scenery, infographic, command menu, desk, or extra panels.
@@ -51,4 +51,4 @@ When a later image is explicitly approved by the user, it becomes an additional 
 - The Korean asset comes first. The English asset is a text-localization edit of the accepted Korean image that changes only the requested text and preserves every other design decision.
 - List every visible string verbatim in the prompt and require no other readable text. Keep captions to one short sentence or phrase.
 - Cross-check every selector/value label in explanatory images against the runnable example, not just the final color. For NO.013, `#245a81` belongs to `.highlight`; `.note` declares `#6a4a2c`.
-- Reject and regenerate when text is misspelled, Hangul is malformed, the English composition drifts from Korean, the wrong number of progress slots is filled, or the numbered template is not followed.
+- Reject and regenerate when text is misspelled, Hangul is malformed, the English composition drifts from Korean, the wrong number of progress slots is filled, or the visual role template is not followed.
