@@ -19,5 +19,6 @@ Check each item and mark it ✅ or ❌ with a one-line reason and `file:line`:
 6. Each language references exactly one thumbnail and the same body images (EN uses `.en.png`) in the same order. From NO.016 the body images are numbered `01`, `02`, … in reading order with no gaps; through NO.015 the old scheme applies (`01`–`04` plus `05`+). Every referenced path exists (quote the `#` folder in shell). There are no unreferenced files in `images/` except versioned predecessors.
 7. The post ends with the registration image, which has the last number (`04` through NO.015); any next-topic preview comes before it.
 8. The Markdown references no temporary or absolute image paths.
+9. The Medium manuscript `index.en.md` uses no Markdown tables or HTML tables as rendered content. Korean tables are localized as bulleted lists without losing items or meaning; literal code examples remain unchanged. Internal roadmap tables are outside this check.
 
-Finish with one line: `N/8 passed`, then the ❌ items in priority order. Keep the whole report under 25 lines.
+Finish with one line: `N/9 passed`, then the ❌ items in priority order. Keep the whole report under 25 lines.
