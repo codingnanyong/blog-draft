@@ -25,6 +25,13 @@ them on GitHub. Report deployment and live execution separately from local tests
 - GitKraken/GitLens supplies Git operations, change/history inspection and, when its hooks
   are trusted and working, agent activity display. That activity is not review approval.
 
+## Content review checklist
+
+- Read `shared-authority.md`, `shared-series-voice.md`, `shared-post-files.md`, and `templates/shared-post-template.ko.md` / `.en.md` before judging a post's structure. The series uses specimen info, first impression, observations, summary, and a closing Codigdex note with the registration image last. Follow the templates and nearby posts; do not impose a generic Introduction / Body / Closing / References skeleton or a fixed number of observations. Sources may be linked inline.
+- Check required frontmatter and consequential KO/EN meaning differences, code, corresponding headings, and image sequence. Apply the Medium table restriction from `shared-series-voice.md`: Korean tables become equivalent English lists. That intentional format difference is not a localization mismatch.
+- Resolve actual post image references and preserve approved assets. Template placeholder paths and numbers are instructions for a future draft, not missing final image files. Use `shared-images.md` for visual roles and `shared-post-files.md` for the applicable reading-order or historical numbering rule.
+- Respect confirmed publication evidence and report unsupported publication claims or unrelated frontmatter/heading changes. Review prose for consequential factual errors, typos and confusing wording; separate optional suggestions from blocking findings. Use `.agents/agents/claude-post-checker.md` for the mechanical draft checklist and let deterministic CI handle formatting and integrity checks.
+
 ## Read-only automation audit
 
 `PR automation audit` refreshes an Actions Summary on PR changes, review activity, trusted
@@ -63,6 +70,7 @@ or publishes anything.
   `node --test tests/shared-test-pr-automation.cjs`, alongside the existing Python checks.
 - AI review execution and GitHub event delivery are integration checks, not claims made
   from mocks. After an authorized push, inspect the actual PR's Actions and bot results.
+- When the Claude workflow itself changes, preserve the default-branch identity check and report content review as pending during bootstrap. After the authorized main sync, rerun the original run's classification job and its dependent review, then verify the actual review job and execution-verification step for that PR/head. Do not create an extra issue or claim a skipped job completed the rollout.
 - `issue_comment`, `workflow_run` and manual-dispatch behavior need the audit workflow
   on the default branch. Follow `feat/*` → `develop` → `main` for full activation.
 - The audit Summary is informational. Keep branch policy and deterministic checks as the

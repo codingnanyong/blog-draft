@@ -13,6 +13,7 @@ paths:
 - Use an approachable first-person learning-log voice rather than textbook prose.
 - Explain the mental model before listing commands.
 - Keep headings, specimen information, observations, summary, and the closing Codigdex note consistent with nearby posts.
+- Use the shared post templates for the current structure: a cover and unheaded introduction with the encounter image, specimen info, first impression, as many observations as needed, summary, then the Codigdex note and final registration image. Link sources next to the relevant explanation; a separate References section is optional.
 - Preserve continuity with the previous observation. Preview the next one only when the roadmap or the user confirms it.
 
 ## Naming and numbering
