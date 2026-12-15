@@ -66,23 +66,12 @@ jobs:
 
             This repo (see AGENTS.md, .agents/rules/*.md, and docs/kor|eng/*.md) is a personal
             weekly technical-blog draft pipeline with executable automation.
-            Your role is content review. Read .agents/rules/shared-pr-review.md.
-            Review the changed posts, templates, references and human-facing docs:
-
-            1. **Frontmatter & structure** - title/description/tags/date/status
-               present; body follows 들어가며 -> 본문 -> 마치며 -> References.
-            2. **Bilingual consistency** - if both index.ko.md and index.en.md
-               changed, confirm they stay structurally and factually aligned,
-               and that "코딩 도감" is localized as "Codigdex" in English (not
-               transliterated), per the established series voice.
-            3. **Image references** - every ./images/... path referenced in
-               the Markdown actually exists among the changed/existing files;
-               no broken links.
-            4. **Editing constraints from .agents/rules/** (shared-authority, shared-post-files) - no unauthorized
-               overwriting of existing images, no unrelated frontmatter or
-               heading changes, status stays `draft` unless the PR explicitly
-               says otherwise.
-            5. **Typos / awkward phrasing** in the Korean and English text.
+            Your role is content review. Read the Content review checklist in
+            .agents/rules/shared-pr-review.md and the shared rules and templates
+            it references. Those files define the current Codigdex structure,
+            publication evidence, bilingual format and image-reference rules.
+            Apply them to changed posts, templates, references and human-facing
+            docs. Do not substitute a generic article skeleton for the series.
 
             Leave automation implementation, CI permissions and hook behavior to
             Codex code review and deterministic CI. Do not request software tests
