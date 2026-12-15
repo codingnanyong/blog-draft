@@ -140,12 +140,16 @@ Start a new post by copying `templates/shared-post-template.ko.md` (for Velog) a
 - `title`, `description`, `tags`
 - `date` (YYYY-MM-DD), `status` (`draft` → updated after publishing)
 
-The body follows this default structure:
+Use the shared templates and `.agents/rules/shared-series-voice.md` for the body. Open with a cover and an unheaded introduction connecting the previous observation to this topic, place the `01` encounter image, then continue in this order:
 
-1. **Introduction** — background and what the reader will get out of the post
-2. **Body** — the actual content, with images placed alongside a short lead-in sentence where needed
-3. **Closing** — a summary of the key points plus next steps or references
-4. **References** — supporting material
+1. **Specimen info** — dex number, game-confirmed name and trait
+2. **First impression** — the initial impression and questions to observe
+3. **Observation 1, 2, …** — as many questions as needed, with mental models, examples and results
+4. **Summary** — key observations and distinctions that are easy to confuse
+5. **Codigdex note** — what changed in the understanding, any confirmed next topic, and the registration line
+6. **Registration image** — last in the article, with the final body-image number
+
+Link supporting sources near the relevant explanation; a separate References section is optional. Medium manuscripts use no Markdown or HTML tables: convert Korean tables to lists preserving every item and its meaning. Add as many explanatory images as needed and number them in reading order. The table restriction does not apply to internal documentation or literal code examples.
 
 ## Series & title convention
 
