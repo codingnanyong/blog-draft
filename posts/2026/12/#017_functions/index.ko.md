@@ -3,7 +3,7 @@ title: "코딩 도감 #04 — 함수, 동작에 이름을 붙이다"
 description: "JavaScript 2주차. 함수의 호출, 입력과 반환, 콜백을 관찰한다."
 tags: [javascript, 코딩도감, 함수, return, 콜백]
 date: 2026-12-21
-status: draft
+status: published
 ---
 
 # 코딩 도감 #04 — 함수, 동작에 이름을 붙이다
