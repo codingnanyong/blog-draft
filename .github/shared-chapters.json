@@ -1,0 +1,30 @@
+[
+  {
+    "number": "01",
+    "topic": "Git",
+    "dex": [1, 5],
+    "due": "2026-09-28",
+    "weeklyIssues": [41, 42, 53, 54, 55]
+  },
+  {
+    "number": "02",
+    "topic": "Linux",
+    "dex": [6, 10],
+    "due": "2026-11-02",
+    "weeklyIssues": [343, 350, 360, 369, 402]
+  },
+  {
+    "number": "03",
+    "topic": "HTML/CSS",
+    "dex": [11, 15],
+    "due": "2026-12-07",
+    "weeklyIssues": [441, 470, 477, 484, 501]
+  },
+  {
+    "number": "04",
+    "topic": "JavaScript",
+    "dex": [16, 20],
+    "due": "2027-01-11",
+    "weeklyIssues": [522, 575, 608]
+  }
+]
