@@ -3,7 +3,7 @@ title: "Codigdex #04 — Functions: Naming Behavior"
 description: "JavaScript, week 2. Observe function calls, inputs, return values, and callbacks."
 tags: [javascript, codigdex, functions, return, callbacks]
 date: 2026-12-21
-status: draft
+status: published
 ---
 
 # Codigdex #04 — Functions: Naming Behavior

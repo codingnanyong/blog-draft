@@ -66,14 +66,14 @@ Linear UI 이력에서 원본이 2026-12-01 00:01 KST에 반복 생성되고 07:
 
 PR #174의 최종 head에서 PR policy·metadata·Claude 실제 리뷰·GitGuardian 성공과 Codex 구조화 리뷰 완료(미해결 지적 없음)를 확인했습니다. 자동 PR 생성의 `prepare`는 저장된 `GH_PAT`의 인증 HTTP 401로 실패했습니다. 2026-12-07 사용자가 시크릿을 갱신했고, 검증 실행 #88의 최초·재실행 모두 실제 인증·기존 PR 조회에 성공했습니다. 이 검증에서는 이슈·PR을 생성하지 않았으며 쓰기 권한까지 검증했다고 주장하지 않습니다. 작성 Cycle 14(2026-12-07~12-13)와 발행일 2026-12-07은 같은 주 시작일에 겹칩니다. 원고와 자동화의 main 동기화는 PR #175로 관리합니다. HTML/CSS 챕터 태그·Release는 별도 대기입니다.
 
-## #04 — JavaScript (1주차 발행 완료, 2주차 develop 병합·발행 대기)
+## #04 — JavaScript (1~2주차 발행 완료)
 
 JavaScript 챕터도 게임의 도감 번호 순서대로 한 주에 개체 하나씩 진행합니다. 2026-12-21 게임 저장소(`8d74fef`)의 `careerRegionMonsters.ts`·`careerMonsterNames.ts`·`careerMonsterQuizzes.ts`에서 `ch04.javascript` 다섯 개체와 개념 순서(변수 → 함수 → 이벤트 → Promise → async/await)를 다시 확인했습니다. 3~5주차의 세부 주제는 각 주차 시작 때 사용자와 확정합니다.
 
 | 주차 | 도감 번호 · 개체 | 주제 | 발행 예정일 | Linear | 상태 |
 | --- | --- | --- | --- | --- | --- |
 | 1주차 | NO.016 스크립트 불꽃 | JavaScript 첫 조우 — 변수, let·const | 2026-12-14 | COD-522 (6/6) | 발행 완료 (6/6) |
-| 2주차 | NO.017 콜백 여우 | 함수 — 정의와 호출, 입력·반환, 콜백 | 2026-12-21 | COD-575 (5/6) | develop 병합 · 사용자 발행 대기 |
+| 2주차 | NO.017 콜백 여우 | 함수 — 정의와 호출, 입력·반환, 콜백 | 2026-12-21 | COD-575 (6/6) | 발행 완료 (6/6) |
 | 3주차 | NO.018 이벤트 불꽃 | 이벤트 | 2026-12-28 | COD-608 (0/6) | 계획 · 세부 범위 작성 시작 때 확인 |
 | 4주차 | NO.019 프로미스 예언자 | Promise | 2027-01-04 | — | 예정 |
 | 5주차 | NO.020 비동기 오라클 | async/await (마무리 등록) | 2027-01-11 | — | 예정 |
@@ -100,13 +100,13 @@ Linear에서는 12/14가 기한인 COD-515가 12/8 08:09 KST에 보관되고 5�
 
 ### 2주차 — NO.017 콜백 여우
 
-2026-12-21 사용자가 이번 주 초안을 로드맵의 함수 주제로 진행하도록 확인했습니다. 게임 원본에서 NO.017 콜백 여우 / Callback Fox, Lv.2, JavaScript 학습형과 특성 "입력을 받아 재사용 가능한 동작을 수행한다"를 다시 확인했습니다. 한·영 원고는 `posts/2026/12/#017_functions/`에 있으며 예정 월요일 2026-12-21, `status: draft`입니다. 작성일과 예정 발행일이 같은 월요일인 일정 차이를 기록합니다. 기존 반복 부모 COD-575(기한 12/20)와 하위 COD-576–581을 재사용합니다.
+2026-12-21 사용자가 이번 주 초안을 로드맵의 함수 주제로 진행하도록 확인했고, 같은 날 Velog·Medium 포스팅 완료를 보고했습니다. 게임 원본에서 NO.017 콜백 여우 / Callback Fox, Lv.2, JavaScript 학습형과 특성 "입력을 받아 재사용 가능한 동작을 수행한다"를 다시 확인했습니다. 한·영 원고는 `posts/2026/12/#017_functions/`에 있으며 `status: published`, date는 발행 주차 월요일인 2026-12-21입니다. 작성과 발행이 같은 월요일에 진행된 일정 차이를 기록합니다. 기존 반복 부모 COD-575(기한 12/20)와 하위 COD-576–581을 재사용합니다.
 
-함수 정의·호출, 매개변수·인수·기본값, 출력과 반환, 지역 스코프, 함수 표현식·화살표 함수, 동기 콜백을 다룹니다. Node.js에서 한·영 동일 코드 블록 6개의 출력과 의도한 오류, 추가 함정 4개를 확인했습니다. 이미지 구성·문구·수정 내역은 `shared-image-plan.md`에 기록합니다.
+함수 정의·호출, 매개변수·인수·기본값, 출력과 반환, 지역 스코프, 함수 표현식·화살표 함수, 동기 콜백을 다룹니다. Node.js에서 한·영 동일 코드 블록 6개의 출력과 의도한 오류, 추가 함정 4개를 확인했습니다.
 
 같은 날 Claude 검토를 반영했습니다. 원고에서는 매개변수 이름 설명을 `currentCount` → `count` 예로 바꾸고, 바깥 값 유지 예제를 `let currentCount`로 고쳤습니다. 함수 선언과 `const`에 연결한 함수의 호출 가능 시점(TDZ) 차이를 명시하고, 콜백 설명 문장의 주어를 정리했습니다. 영문 제목은 표지와 같은 `Functions: Naming Behavior`로 맞췄습니다. 이미지는 관찰 3에 출력과 반환 비교 `04-output-vs-return`을 추가하고 이후 번호를 `05-callback-flow`, `06-callback-fox-registration`으로 바꿔 언어별 7장(총 14장)입니다. 새 04는 여우를 다른 이미지와 같은 모습으로 맞춘 `.v2`, 영문 02는 라벨 크기를 맞춘 `.en.v2`, 한국어 표지와 03은 개체 모습과 매개변수 표기를 보완한 `.v2`를 쓰며 원본은 모두 보존했습니다. 검토 후 기계 검사 9/9, 이미지 경로·PNG 서명, 한·영 코드 일치와 실행 결과를 다시 확인했습니다.
 
-2026-12-21 사용자 요청으로 [PR #192](https://github.com/codingnanyong/blog-draft/pull/192)를 Ready로 전환한 뒤 develop에 병합했습니다(`648a799`). head `55ae2e7`의 실제 Claude content review·실행 검증, Codex 구조화 리뷰 완료(미해결 지적 없음), 필수 CI 통과를 확인했습니다. [Drive images](https://drive.google.com/drive/folders/1UItHsJkeA8DCHJ6F6SXKNFfcwad6kFp7)에 PNG 19개(활성 14개·이전 버전 5개)를 백업했고, 원고 2개와 PNG 전체의 크기·MD5가 로컬과 일치합니다. COD-580 병합 작업은 Done, COD-581 발행은 Todo이며 부모·Sprint 17은 In Progress / 5/6입니다. 사용자가 직접 포스팅할 예정이므로 두 원고는 `status: draft`를 유지합니다. 주제 마일스톤·주간 Sprint 운영과 자동화 개선은 초안 PR과 구분해 [후속 PR #193](https://github.com/codingnanyong/blog-draft/pull/193)에서 추적합니다. Linear가 주간 이슈와 하위 작업을 자동 생성하고, 에이전트가 주제 전환 시 마일스톤 생성·재사용과 기존 주간 이슈 연결·정리를 담당합니다.
+2026-12-21 사용자 요청으로 [초안 PR #192](https://github.com/codingnanyong/blog-draft/pull/192)를 develop에 병합했습니다(`648a799`). 주제 마일스톤·주간 Sprint 운영과 자동화 개선 [PR #193](https://github.com/codingnanyong/blog-draft/pull/193)도 develop에 병합했고(`99b674d`), 원고·이미지와 함께 [PR #194](https://github.com/codingnanyong/blog-draft/pull/194)로 main에 반영했습니다(`3ad5fc5`). 각 최종 head의 실제 Claude content review·실행 검증, Codex 구조화 리뷰 완료(미해결 지적 없음), 필수 CI 통과를 확인했습니다. [Drive images](https://drive.google.com/drive/folders/1UItHsJkeA8DCHJ6F6SXKNFfcwad6kFp7)에 PNG 19개(활성 14개·이전 버전 5개)를 백업하고 원고 2개·이미지의 크기와 MD5를 대조했습니다. 이후 사용자의 발행 완료 보고로 COD-576–581은 모두 Done, 부모·Sprint 17은 Completed / 100%(6/6)로 마감합니다. 발행 상태 정정과 불필요한 이미지 제작 메모 삭제는 초기 초안·관리 개선 PR과 구분해 같은 COD-575의 후속 작업으로 관리합니다. 최종 산출물은 한·영 원고와 이미지이며 작업 메모는 포스트 폴더에 남기지 않습니다. Linear가 주간 이슈와 하위 작업을 자동 생성하고, 에이전트가 주제 전환 시 마일스톤 생성·재사용과 기존 주간 이슈 연결·정리를 담당합니다.
 
 ## #04 이후 — 게임 순서 (순서 확정, 주차별 구성은 챕터 시작 전 확정)
 
