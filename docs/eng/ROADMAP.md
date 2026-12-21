@@ -66,13 +66,21 @@ Linear UI history showed that the original records were generated on 2026-12-01 
 
 For PR #174's final head, PR policy, metadata, the actual Claude review and GitGuardian succeeded, and the structured Codex review completed with no unresolved findings. The automatic PR preparation job failed because the stored `GH_PAT` returned authentication HTTP 401. On 2026-12-07 the user renewed the secret; both the initial attempt and rerun of validation run #88 authenticated successfully and found the existing PR. These checks created no issues or PRs and do not establish write permissions. Drafting Cycle 14 (2026-12-07–13) and publication on 2026-12-07 overlap on the week's opening Monday. PR #175 tracks main synchronization of the manuscripts and automation. The HTML/CSS chapter tag and Release remain separate pending steps.
 
-## #04 — JavaScript (week 1 published)
+## #04 — JavaScript (week 1 published; week 2 reviewed)
 
-On 2026-12-14, the user confirmed JavaScript week 1 in roadmap order. The current game files `careerRegionMonsters.ts`, `careerMonsterNames.ts`, and `careerMonsterQuizzes.ts` identify NO.016 Script Spark with the Variable concept and the trait "binds a value to a reusable name." Later concepts follow the overall plan below: Function → Event → Promise → async/await.
+The JavaScript chapter also follows the game's dex order, registering one specimen per week. On 2026-12-21 the game repository (`8d74fef`) files `careerRegionMonsters.ts`, `careerMonsterNames.ts`, and `careerMonsterQuizzes.ts` reconfirmed the five `ch04.javascript` specimens and the concept order Variable → Function → Event → Promise → async/await. Detailed topics for weeks 3–5 are confirmed with the user as each week starts.
 
 | Week | Dex number · Specimen | Topic | Planned publication | Linear | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | NO.016 Script Spark | First JavaScript encounter — variables, let and const | 2026-12-14 | COD-522 (6/6) | Published (6/6) |
+| 2 | NO.017 Callback Fox | Functions — definitions, calls, inputs, returns, and callbacks | 2026-12-21 | COD-575 | Review applied · GitHub delivery |
+| 3 | NO.018 Event Spark | Events | 2026-12-28 | — | Planned |
+| 4 | NO.019 Promise Seer | Promise | 2027-01-04 | — | Planned |
+| 5 | NO.020 Async Oracle | async/await (chapter-completing registration) | 2027-01-11 | — | Planned |
+
+### Week 1 — NO.016 Script Spark
+
+On 2026-12-14, the user confirmed JavaScript week 1 in roadmap order. The game source identifies NO.016 Script Spark with the Variable concept and the trait "binds a value to a reusable name."
 
 Codex prepared Korean and English drafts with six images per language (twelve total) in `posts/2026/12/#016_variables/`. Topics cover declaration, initialization, reassignment, basic types and strict equality, block scope, and the difference between const reassignment and object-property changes. Both manuscripts are dated for the planned Monday, 2026-12-14. Drafting on that date overlaps the usual previous-week preparation schedule. Six identical code blocks were executed to verify outputs and intentional errors. Image order, relative paths, and PNG signatures were checked. User review feedback was applied on 2026-12-14: the `=` sign in image 02 was redrawn to stay legible at blog width (replaced with `.v3`), the console instructions moved before the first code block, a naming-rules paragraph was added, and the reserved-word example was corrected (`let` → `const` and `if`). Later fixes covered the TDZ, string-conversion, and next-preview wording, and aligned the English headings, alt text, registration line, and summary section with earlier posts. The same day, the user changed the image numbering rule: from NO.016, body images are numbered in reading order and the registration card takes the last number (`04-const-object`, `05-script-spark-registration`). Posts through NO.015 keep their numbering.
 
@@ -87,6 +95,14 @@ The user then clarified the image rule: generate as many explanatory images as t
 The user also requested an explicit table restriction for English manuscripts. The shared voice rules, weekly writing skill, and review checklist now require Medium's `index.en.md` and the English template to use no Markdown or HTML tables; Korean tables become bulleted lists preserving every item and its meaning. Internal roadmap tables and literal code examples are outside this restriction. Both templates now follow the established specimen info → first impression → observations → summary → Codigdex note structure, with body images numbered in reading order and the registration card last. The published NO.016 manuscripts and images are unchanged.
 
 On 2026-12-15, a final cross-check removed the generic blog outline still present in Claude's automated review prompt and the Korean/English writing guides. The shared series-voice rules define the current template structure, and the workflow now reads the shared PR content-review checklist and its referenced rules. The checklist distinguishes English table-to-list localization, template image placeholders, confirmed publication status, and actual manuscripts. Workflow permissions, authentication and execution verification are preserved. For a workflow-definition change, the actual Claude review is verified after default-branch delivery by rerunning the original run's classification and dependent review jobs.
+
+### Week 2 — NO.017 Callback Fox
+
+On 2026-12-21, the user confirmed this week's Function topic in roadmap order. The game source confirms NO.017 Callback Fox / 콜백 여우, Lv.2, JavaScript learning type, and the trait "performs reusable behavior from inputs." The Korean and English manuscripts are in `posts/2026/12/#017_functions/`, dated for the planned Monday, 2026-12-21, with `status: draft`. Drafting and planned publication fall on the same Monday, overlapping the usual preparation schedule. The existing recurring parent COD-575 (due 12/20) and children COD-576–581 are reused.
+
+Topics cover definitions and calls, parameters, arguments and defaults, output versus return, local scope, function expressions and arrows, and synchronous callbacks. Node.js verified all six identical bilingual code blocks, their outputs and intended errors, plus four additional pitfalls. `shared-image-plan.md` records composition, visible text, and corrections.
+
+Claude's review was applied the same day. In the manuscripts, the parameter-name explanation now uses the `currentCount` → `count` example, and the outer-value example uses `let currentCount`. The text states when a function declaration and a function bound to `const` become callable (the TDZ), and the callback sentence now has a clear subject. The English title now matches the thumbnail: `Functions: Naming Behavior`. An output-versus-return comparison, `04-output-vs-return`, was added to Observation 3, and later images were renumbered `05-callback-flow` and `06-callback-fox-registration`, giving seven images per language (fourteen total). The new 04 uses a `.v2` whose fox matches the other images, English 02 uses an `.en.v2` with balanced labels, and the Korean thumbnail and 03 use `.v2` assets correcting the specimen identity and parameter label; all originals are preserved. After the review, the nine mechanical checks, image paths and PNG signatures, bilingual code parity, and execution results were rechecked.
 
 ## #04 onward — game order (order confirmed, weekly breakdowns confirmed before each chapter)
 
