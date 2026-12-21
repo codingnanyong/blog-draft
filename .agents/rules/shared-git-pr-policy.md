@@ -36,9 +36,11 @@ This policy is shared with `codingnanyong/repo-template` and is CI-enforced by `
 
 - **Type label** from the title prefix after `COD-<n>`: `content:` → `type: content`, `docs:` → `type: docs`, `feat:` → `type: feature`, `fix:` → `type: fix`, `ci:` → `type: ci`, `chore:` → `type: chore`, `test:` → `type: test`. Sync PR titles follow the same rule (e.g. `content: sync week 5 published status to main`).
 - **Flow label**: `flow: feature` into `develop`, `flow: sync` into `main`.
-- **Milestone**: the chapter in progress — the open `코딩 도감 #NN <chapter>` milestone with the nearest due date (due = the chapter's last publish Monday). Create the next chapter's milestone when its roadmap is set.
+- **Milestone**: one per technical topic/chapter, named `코딩 도감 #NN <chapter>` (Git, Linux, HTML/CSS, JavaScript, …). Due = that chapter's last publish Monday. Never create one per weekly article or select by the nearest deadline. Create the next topic milestone when its roadmap is set.
+- `.github/shared-chapters.json` records confirmed chapter topics, specimen ranges and recurring weekly parent IDs. Register a new weekly parent when it is identified; never invent an issue to fill this map. The workflow matches changed post paths and the weekly branch's parent to the exact topic milestone, including a closed milestone for historical corrections. Contradictory or missing evidence fails before metadata writes.
+- Infrastructure-only PRs may explicitly declare `Chapter: #NN` in the body. Unscoped infrastructure and cross-chapter main syncs have no single chapter milestone; the workflow clears an arbitrary inherited milestone. A marker cannot override conflicting content or weekly-parent evidence.
 - **Assignee**: `codingnanyong`.
-- The mirrored GitHub issue gets the same type label, milestone, and assignee.
+- The mirrored GitHub issue gets the same type label, milestone, and assignee. In Linear, assign the existing weekly parent to the corresponding topic milestone; track the six execution stages within that weekly parent rather than creating stage milestones.
 - A merged `feat/*` branch is deleted by the workflow. Repository-wide auto-delete stays off, because it would delete `develop` when a sync PR merges.
 
 ## Chapter release

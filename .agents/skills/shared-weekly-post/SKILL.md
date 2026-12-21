@@ -9,6 +9,7 @@ Rules that apply throughout: `.agents/rules/shared-series-voice.md`, `shared-pos
 
 1. **Confirm the topic.** The user supplies or confirms it. Read the roadmap row in `docs/kor/ROADMAP.md` for the chapter, week, and publish Monday.
    - **Reuse the recurring Linear issue.** Follow `.agents/rules/shared-tracking.md`: find the automatically generated weekly parent (even if titled `N주차`), update its title and description for this week's confirmed topic, and use its existing six sub-issues. Keep that parent's `COD-<n>` for the feature branch; do not create a replacement weekly issue.
+   - **Match topic and week.** Assign that parent to the chapter/topic milestone, register its ID in `.github/shared-chapters.json`, and give the matching Notion Sprint that week's concept, specimen, scope and deliverables. Check both roadmaps. A topic milestone spans all its weeks; its deadline must not be used to guess a PR's chapter.
 2. **Look up the specimen.** Take the stage's `dexNumber` and name from the game repo (`github.com/codingnanyong/codigdex`; the files per chapter are listed in `shared-series-voice.md`).
 3. **Read before writing.** Read `docs/kor/WORKFLOW.md`, `templates/shared-post-template.ko.md`, `templates/shared-post-template.en.md`, and the most recent post in the same chapter (both languages).
 4. **Create the folder.** Create `posts/YYYY/MM/#NNN_<slug>/` from the templates and set `date` to the publish Monday and `status: draft`.

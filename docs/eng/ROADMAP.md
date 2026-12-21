@@ -66,17 +66,19 @@ Linear UI history showed that the original records were generated on 2026-12-01 
 
 For PR #174's final head, PR policy, metadata, the actual Claude review and GitGuardian succeeded, and the structured Codex review completed with no unresolved findings. The automatic PR preparation job failed because the stored `GH_PAT` returned authentication HTTP 401. On 2026-12-07 the user renewed the secret; both the initial attempt and rerun of validation run #88 authenticated successfully and found the existing PR. These checks created no issues or PRs and do not establish write permissions. Drafting Cycle 14 (2026-12-07–13) and publication on 2026-12-07 overlap on the week's opening Monday. PR #175 tracks main synchronization of the manuscripts and automation. The HTML/CSS chapter tag and Release remain separate pending steps.
 
-## #04 — JavaScript (week 1 published; week 2 reviewed)
+## #04 — JavaScript (week 1 published; week 2 merged to develop, publication pending)
 
 The JavaScript chapter also follows the game's dex order, registering one specimen per week. On 2026-12-21 the game repository (`8d74fef`) files `careerRegionMonsters.ts`, `careerMonsterNames.ts`, and `careerMonsterQuizzes.ts` reconfirmed the five `ch04.javascript` specimens and the concept order Variable → Function → Event → Promise → async/await. Detailed topics for weeks 3–5 are confirmed with the user as each week starts.
 
 | Week | Dex number · Specimen | Topic | Planned publication | Linear | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | NO.016 Script Spark | First JavaScript encounter — variables, let and const | 2026-12-14 | COD-522 (6/6) | Published (6/6) |
-| 2 | NO.017 Callback Fox | Functions — definitions, calls, inputs, returns, and callbacks | 2026-12-21 | COD-575 | Review applied · GitHub delivery |
-| 3 | NO.018 Event Spark | Events | 2026-12-28 | — | Planned |
+| 2 | NO.017 Callback Fox | Functions — definitions, calls, inputs, returns, and callbacks | 2026-12-21 | COD-575 (5/6) | Merged to develop · user publication pending |
+| 3 | NO.018 Event Spark | Events | 2026-12-28 | COD-608 (0/6) | Planned · detailed scope confirmed when drafting starts |
 | 4 | NO.019 Promise Seer | Promise | 2027-01-04 | — | Planned |
 | 5 | NO.020 Async Oracle | async/await (chapter-completing registration) | 2027-01-11 | — | Planned |
+
+Milestones represent technical topics/chapters. The GitHub and Linear milestone `코딩 도감 #04 JavaScript` covers NO.016–020 and is due on 2027-01-11. Sprint 16 covers variables, Sprint 17 functions, and Sprint 18 events, each with its weekly scope and six execution stages. Reuse recurring weekly parents rather than creating a chapter milestone for each week. Next week's parent COD-608 now contains its topic and plan and remains Todo. PR automation resolves the topic from specimen numbers and weekly-parent mappings in `.github/shared-chapters.json`, never from the nearest deadline.
 
 ### Week 1 — NO.016 Script Spark
 
@@ -103,6 +105,8 @@ On 2026-12-21, the user confirmed this week's Function topic in roadmap order. T
 Topics cover definitions and calls, parameters, arguments and defaults, output versus return, local scope, function expressions and arrows, and synchronous callbacks. Node.js verified all six identical bilingual code blocks, their outputs and intended errors, plus four additional pitfalls. `shared-image-plan.md` records composition, visible text, and corrections.
 
 Claude's review was applied the same day. In the manuscripts, the parameter-name explanation now uses the `currentCount` → `count` example, and the outer-value example uses `let currentCount`. The text states when a function declaration and a function bound to `const` become callable (the TDZ), and the callback sentence now has a clear subject. The English title now matches the thumbnail: `Functions: Naming Behavior`. An output-versus-return comparison, `04-output-vs-return`, was added to Observation 3, and later images were renumbered `05-callback-flow` and `06-callback-fox-registration`, giving seven images per language (fourteen total). The new 04 uses a `.v2` whose fox matches the other images, English 02 uses an `.en.v2` with balanced labels, and the Korean thumbnail and 03 use `.v2` assets correcting the specimen identity and parameter label; all originals are preserved. After the review, the nine mechanical checks, image paths and PNG signatures, bilingual code parity, and execution results were rechecked.
+
+On 2026-12-21, at the user's request, [PR #192](https://github.com/codingnanyong/blog-draft/pull/192) was marked Ready and merged into develop (`648a799`). Its head `55ae2e7` passed an actual Claude content review and execution verification, a completed Codex structured review with no unresolved findings, and required CI. [Drive images](https://drive.google.com/drive/folders/1UItHsJkeA8DCHJ6F6SXKNFfcwad6kFp7) now holds 19 PNGs (14 active assets and five predecessors); both Markdown files and every PNG match the local size and MD5. Merge task COD-580 is Done, publication task COD-581 stays Todo, and the parent and Sprint 17 remain In Progress at 5/6. The user will publish manually, so both manuscripts remain `status: draft`. Topic milestone and weekly Sprint management improvements are being delivered separately on a followup branch.
 
 ## #04 onward — game order (order confirmed, weekly breakdowns confirmed before each chapter)
 
