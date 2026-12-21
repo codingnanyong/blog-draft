@@ -51,20 +51,92 @@ jobs:
             }
             const flowLabel = pr.base.ref === "main" ? "flow: sync" : "flow: feature";
 
-            // A PR belongs to the chapter in progress: the open "코딩 도감 #NN" milestone
-            // due soonest. The chapter milestone is closed when its release is cut.
+            // Chapter routing uses specimen numbers and the recurring weekly parent.
+            // Read declarative data only: never execute code from a feature checkout.
+            const { data: registry } = await github.rest.repos.getContent({
+              owner, repo, ref: pr.head.sha, path: '.github/shared-chapters.json',
+            });
+            if (registry.encoding !== 'base64' || typeof registry.content !== 'string') {
+              throw new Error('Chapter registry could not be read');
+            }
+            const chapters = JSON.parse(Buffer.from(registry.content, 'base64').toString('utf8'));
+            const numbers = new Set();
+            const specimens = new Set();
+            const weeklyIssues = new Set();
+            if (!Array.isArray(chapters) || !chapters.length) throw new Error('Empty chapter registry');
+            for (const item of chapters) {
+              if (!/^\d{2}$/.test(item.number) || typeof item.topic !== 'string' || !item.topic.trim()
+                  || !/^\d{4}-\d{2}-\d{2}$/.test(item.due)
+                  || !Array.isArray(item.dex) || item.dex.length !== 2
+                  || !item.dex.every(Number.isSafeInteger) || item.dex[0] < 1
+                  || item.dex[1] < item.dex[0] || item.dex[1] > 999
+                  || !Array.isArray(item.weeklyIssues) || numbers.has(item.number)) {
+                throw new Error('Invalid or duplicate chapter registry entry');
+              }
+              const due = new Date(`${item.due}T00:00:00Z`);
+              if (Number.isNaN(due.valueOf()) || due.toISOString().slice(0, 10) !== item.due
+                  || due.getUTCDay() !== 1) throw new Error('Chapter due date must be a real Monday');
+              numbers.add(item.number);
+              for (let dex = item.dex[0]; dex <= item.dex[1]; dex++) {
+                if (specimens.has(dex)) throw new Error('Overlapping chapter specimen ranges');
+                specimens.add(dex);
+              }
+              for (const issue of item.weeklyIssues) {
+                if (!Number.isSafeInteger(issue) || issue < 1 || weeklyIssues.has(issue)) {
+                  throw new Error('Invalid or duplicate weekly parent');
+                }
+                weeklyIssues.add(issue);
+              }
+            }
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            if (!Number.isInteger(pr.changed_files) || files.length !== pr.changed_files) {
+              throw new Error('Incomplete changed-file list; no metadata changed');
+            }
+            const selected = new Set();
+            for (const file of files) {
+              for (const path of [file.filename, file.previous_filename].filter(Boolean)) {
+                const match = path.match(/^posts\/\d{4}\/\d{2}\/#(\d{3})_[^/]+\//);
+                if (!match) continue;
+                const dex = Number(match[1]);
+                const item = chapters.find(value => value.dex[0] <= dex && dex <= value.dex[1]);
+                if (!item) throw new Error(`Unregistered specimen NO.${match[1]}`);
+                selected.add(item.number);
+              }
+            }
+            const weekly = pr.head.ref.match(/^feat\/cod-(\d+)-/i);
+            const parentChapter = weekly && chapters.find(item => item.weeklyIssues.includes(Number(weekly[1])));
+            if (weekly && !parentChapter) throw new Error('Register the recurring weekly parent before applying metadata');
+            if (parentChapter) selected.add(parentChapter.number);
+            // Optional explicit scope for infrastructure-only PRs. A marker cannot
+            // override contradictory specimen or weekly-parent evidence.
+            const markers = [...(pr.body || '').matchAll(/^Chapter:\s*#(\d{2})\s*$/gm)];
+            for (const marker of markers) {
+              if (!numbers.has(marker[1])) throw new Error('Unregistered Chapter marker');
+              selected.add(marker[1]);
+            }
+            if (selected.size > 1 && (pr.base.ref !== 'main' || markers.length)) {
+              throw new Error('Conflicting chapter evidence; split the PR or correct its weekly parent');
+            }
+            // A cross-chapter sync or an unscoped infrastructure PR has no single
+            // chapter milestone. Never choose one from its deadline or prior label.
+            const selectedChapter = selected.size === 1
+              ? chapters.find(item => selected.has(item.number)) : null;
             const milestones = await github.paginate(github.rest.issues.listMilestones, {
               owner,
               repo,
-              state: "open",
+              state: "all",
               per_page: 100,
             });
-            const chapter = milestones
-              .filter(milestone => /^코딩 도감 #\d+/.test(milestone.title))
-              .sort((a, b) => (a.due_on || "9999").localeCompare(b.due_on || "9999"))[0];
-            if (!chapter) {
-              core.setFailed('No open "코딩 도감 #NN <chapter>" milestone; create the next chapter milestone first');
-              return;
+            let chapter = null;
+            if (selectedChapter) {
+              const title = `코딩 도감 #${selectedChapter.number} ${selectedChapter.topic}`;
+              const matches = milestones.filter(item => item.title === title);
+              if (matches.length !== 1 || matches[0].due_on?.slice(0, 10) !== selectedChapter.due) {
+                throw new Error(`Create or correct the unique topic milestone: ${title} (due ${selectedChapter.due})`);
+              }
+              [chapter] = matches;
             }
 
             const keep = pr.labels
@@ -82,11 +154,11 @@ jobs:
                 repo,
                 issue_number,
                 labels: issue_number === pr.number ? labels : [typeLabel],
-                milestone: chapter.number,
+                milestone: chapter?.number ?? null,
                 assignees: [owner],
               });
             }
-            core.info(`#${targets.join(", #")}: ${labels.join(", ")} · ${chapter.title} · @${owner}`);
+            core.info(`#${targets.join(", #")}: ${labels.join(", ")} · ${chapter?.title || 'no single chapter'} · @${owner}`);
 
   delete-merged-feature-branch:
     if: >-

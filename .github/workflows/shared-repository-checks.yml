@@ -27,5 +27,7 @@ jobs:
         run: python3 -B tests/shared-test-pr-preparation.py
       - name: Test PR routing and review freshness without external credentials
         run: node --test tests/shared-test-pr-automation.cjs
+      - name: Test topic milestone routing without external credentials
+        run: node --test tests/shared-test-pr-metadata.cjs
       - name: Check repository content without external credentials
         run: python3 -B .github/scripts/shared-check-repository.py
