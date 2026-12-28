@@ -6,6 +6,7 @@ Use this file with `shared-images.md`. It records the composition decisions that
 
 - Korean is the master composition. English changes text only.
 - Use sparse retro 16-bit pixel art, warm cream negative space, thick near-black outlines, burnt-orange accents, and restrained brown details.
+- Fix pixel density to an original approved Git-chapter image of the same role. Use later posts for layout continuity and the current game asset for character identity; neither may replace the original pixel-style anchor. Characters need visible square clusters and stepped contours at blog width, not smooth high-resolution illustration with pixel-looking borders.
 - Keep every visible string explicit in the generation prompt. Do not invent small UI copy, pseudo-code, logos, or watermarks.
 - The explorer wears an orange cap and jacket, has black hair and a backpack, and holds a field guide. The explorer appears only where the role plan calls for one.
 

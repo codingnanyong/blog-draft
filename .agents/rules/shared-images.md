@@ -17,6 +17,14 @@ The step-by-step generation procedure is the `shared-weekly-images` skill. This 
 - Avoid photorealism, glossy 3D, neon colors, gradients, dramatic lighting, painterly rendering, dense textures, oversized monsters, detailed rooms, bookshelves, crowded desks, elaborate landscapes, and unnecessary props.
 - Never add corporate logos, watermarks, decorative pseudo-code, or tiny unreadable interface copy.
 
+## Pixel-art acceptance and style drift
+
+- Keep an original approved Git-chapter image for the same visual role as the pixel-style anchor in every generation. Later approved images can supply layout or localization references, but never replace that original anchor by themselves. Label style, layout, and game-character references separately in the prompt.
+- Require visible square pixel clusters, consistent stepped silhouettes, flat color regions, and a small set of discrete shading tones. State the intended logical pixel scale in the prompt (for example, a roughly 256px square scene enlarged with nearest-neighbor appearance); a high-resolution output canvas is not permission to draw finer, smoother characters.
+- Reject smooth vector-like curves, fine rounded outlines, antialiased character edges, blended shading, gradients, and glossy lighting even when the palette and RPG panels match. Adding grain, a pixelated frame, or a pixel font does not make smooth character art acceptable.
+- Compare the original anchor and candidate at the same displayed width, including normal blog width. Inspect the cap, face, hands, backpack, specimen silhouette, and shading clusters separately from text accuracy and layout. Keep Korean and English labels readable rather than forcing small glyphs onto the character's coarse grid.
+- When the user reports style drift, prepare one Korean comparison preview before propagating the new treatment across the weekly set. Preserve existing assets and manuscript links while that style preview is under review; keep unaccepted previews in ignored `.codex-tmp/` or the image tool's preview location.
+
 ## Canonical references (Git chapter)
 
 When a later image is explicitly approved by the user, it becomes an additional reference for the same visual role, regardless of its filename number.

@@ -16,7 +16,7 @@ This time, I want to add a “Record encounter” button. Rather than recording 
 
 At the third checkpoint, **Event Spark** guards the concept of an **event**. I will connect a signal that something happened, such as a click or input, to the behavior that should respond.
 
-![An encounter with Event Spark Lv.3 — the explorer holds a field guide opposite an orange creature with cream wings and glowing antennae](./images/01-event-spark-encounter.en.png)
+![An encounter with Event Spark Lv.3 — the explorer holds a field guide opposite an orange creature with cream wings and glowing antennae](./images/01-event-spark-encounter.en.v2.png)
 
 ---
 
