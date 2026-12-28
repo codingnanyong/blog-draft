@@ -1,6 +1,6 @@
 ---
 name: claude-post-checker
-description: Mechanical pre-review of one weekly post folder (frontmatter, dex numbers, KO/EN parity, image count and paths). Use after drafting or revising a week's post, or before pushing it, and pass the folder path. Returns a short pass/fail list instead of dumping file contents.
+description: Mechanical pre-review of one weekly post folder (frontmatter, dex numbers, KO/EN parity, image count and paths, repeated stock phrasing). Use after drafting or revising a week's post, or before pushing it, and pass the folder path. Returns a short pass/fail list instead of dumping file contents.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -20,5 +20,6 @@ Check each item and mark it ✅ or ❌ with a one-line reason and `file:line`:
 7. The post ends with the registration image, which has the last number (`04` through NO.015); any next-topic preview comes before it.
 8. The Markdown references no temporary or absolute image paths.
 9. The Medium manuscript `index.en.md` uses no Markdown tables or HTML tables as rendered content. Korean tables are localized as bulleted lists without losing items or meaning; literal code examples remain unchanged. Internal roadmap tables are outside this check.
+10. The prose follows `Natural prose` in `shared-series-voice.md`. Read both languages and quote up to five of the worst sentences with `file:line` and the rule each breaks. Mark ❌ when a pattern repeats across sections; a single justified use passes. Do not guess whether text is AI-written, and ignore the fixed series parts and code.
 
-Finish with one line: `N/9 passed`, then the ❌ items in priority order. Keep the whole report under 25 lines.
+Finish with one line: `N/10 passed`, then the ❌ items in priority order. Keep the whole report under 30 lines.
