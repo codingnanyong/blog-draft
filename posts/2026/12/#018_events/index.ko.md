@@ -8,13 +8,11 @@ status: draft
 
 # 코딩 도감 #04 — 이벤트, 일어난 일에 반응하다
 
-![JavaScript 세 번째 관찰 — 탐험가와 이벤트 불꽃이 버튼에서 시작된 신호를 따라가는 표지](./images/thumbnail.png)
+![JavaScript 세 번째 관찰 — 탐험가와 이벤트 불꽃이 버튼에서 시작된 신호를 따라가는 표지](./images/thumbnail.v2.png)
 
-지난 관찰에서는 콜백 여우와 함께 동작에 이름을 붙였다. 함수 자체를 다른 함수에 건네고, 받는 쪽이 그 함수를 호출하는 길도 살폈다. 그런데 화면의 버튼을 누를 때마다 함수를 실행하려면, 그 동작을 누구에게 맡겨야 할까?
+지난주에는 함수를 다른 함수에 건네고, 받은 쪽이 그 함수를 호출하는 콜백까지 봤다. 그때는 호출하는 줄도 직접 썼다. 그런데 버튼은 언제 눌릴지 알 수 없다. 누를 때마다 함수를 실행하려면 코드가 계속 버튼을 지켜보고 있어야 할까?
 
-이번에는 ‘조우 기록’ 버튼을 하나 놓아 본다. 페이지를 열자마자 기록하는 대신, 버튼을 누른 순간에 기록 횟수가 늘어나게 만들고 싶다. 코드가 계속 버튼을 확인하며 기다려야 하는 걸까?
-
-세 번째 길목의 **이벤트 불꽃**이 지키는 개념은 **이벤트**(event)다. 클릭이나 입력처럼 일어난 일을 알리는 신호와, 그 신호를 받았을 때 실행할 동작을 연결해 본다.
+세 번째 길목에는 **이벤트 불꽃**이 있다. 이 개체가 지키는 개념은 **이벤트**(event), 클릭이나 입력 같은 일이 생겼다고 알려 주는 신호다. 누를 때마다 횟수가 올라가는 ‘조우 기록’ 버튼을 만들면서 이 신호를 따라가 본다.
 
 ![이벤트 불꽃 Lv.3와 조우 — 탐험가가 도감을 들고 주황색 몸과 크림색 날개, 빛나는 더듬이를 가진 개체를 마주한다](./images/01-event-spark-encounter.v2.png)
 
@@ -33,19 +31,25 @@ status: draft
 
 ## 처음 만났을 때의 인상
 
-이벤트를 ‘클릭하면 실행하는 코드’라고만 읽으면 클릭이라는 사건과 실행할 함수가 한 덩어리로 보인다. 이번에는 세 부분으로 나누어 본다. **어디에서, 어떤 일이 생기면, 무슨 동작을 할까?**
+버튼에 처음 클릭을 붙일 때는 이런 게 헷갈렸다.
 
-버튼은 신호를 받을 대상이고, `"click"`은 관심 있는 이벤트의 종류이며, 함수는 그때 할 동작이다. 대상에 이 연결을 등록하면 브라우저가 이벤트를 전달할 때 함수를 호출한다. 그러니 내 코드가 버튼을 계속 확인할 필요는 없다. 이렇게 등록하는 함수를 이벤트 **리스너**라고 하고, 이벤트에 반응해 처리하는 역할에서 **핸들러**라고도 부른다. 오늘은 함수 리스너를 사용한다.
+- 함수를 만들어 놨는데 왜 눌러도 아무 일이 없지?
+- 괄호를 붙였더니 왜 누르기도 전에 실행되지?
+- 한 번 눌렀는데 로그가 왜 두 줄이지…?
 
-내가 직접 함수를 호출하는 코드와, 호출할 함수를 미리 등록하는 코드를 구분하는 것이 첫 관찰이다([MDN 이벤트 입문](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events)).
+그때는 검색해서 나온 `addEventListener` 한 줄을 복사해 붙이고, 돌아가면 그냥 넘어갔다. 함수를 누가 부르는지는 생각해 본 적이 없었다.
+
+알고 보니 버튼을 지켜볼 필요가 없었다. “이 버튼에서 클릭이 생기면 이 함수를 불러 줘”라고 브라우저에 미리 맡겨 두면 된다. 그래서 코드에는 버튼, `"click"`이라는 이벤트 종류, 실행할 함수가 함께 나온다.
+
+이렇게 맡겨 둔 함수를 이벤트 **리스너**라고 한다. **핸들러**라고도 많이 부르는데, 이 글에서는 같은 뜻으로 봐도 된다([MDN 이벤트 입문](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events)).
 
 ---
 
 ## 관찰 1 — 등록할 때는 함수 값을 건넨다
 
-예제는 브라우저에서 실행한다. 아래 HTML 코드 블록은 각각 독립된 페이지다. 블록 하나를 UTF-8 파일 `events.html`로 저장해 브라우저에서 열고 개발자 도구의 **Console**도 연다. 다음 블록을 실험할 때는 파일 전체를 바꾸고 새로고침한다. JavaScript를 콘솔에 반복해서 붙이면 리스너가 추가되어 결과가 달라질 수 있다.
+아래 HTML 코드는 블록 하나가 페이지 하나다. `events.html`로 저장해 브라우저에서 열고, 개발자 도구의 Console도 같이 띄운다. 다음 예제로 넘어갈 때는 파일 내용을 통째로 바꾸고 새로고침하면 된다. 콘솔에 코드를 여러 번 붙여 넣으면 리스너가 쌓여서 결과가 달라지니 파일로 실행하는 편이 낫다.
 
-먼저 버튼 한 개와 기록을 보여 줄 문단을 만든다. **DOM**은 JavaScript에서 페이지의 요소를 찾아 읽거나 바꿀 수 있게 해 주는 구조다. `document.querySelector("#record")`는 `id="record"`인 요소를 찾고, `textContent`는 요소의 텍스트를 읽거나 바꾼다.
+첫 페이지에는 버튼과 횟수를 보여 줄 문단만 있다. JavaScript는 **DOM**을 통해 페이지의 요소를 찾고 바꾼다. `document.querySelector("#record")`가 `id="record"`인 요소를 찾아 주고, `textContent`로 그 안의 글자를 바꾼다.
 
 ```html
 <!doctype html>
@@ -74,39 +78,45 @@ status: draft
 </html>
 ```
 
-`addEventListener`의 첫 번째 인수는 이벤트 종류, 두 번째 인수는 실행할 함수다. 여기서는 `button`에서 `"click"` 이벤트가 전달될 때 `recordEncounter`를 호출하도록 등록했다. `"onclick"`이 아니라 `"click"`을 쓴다([MDN addEventListener](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)).
+맡기는 일은 `addEventListener`가 한다. 첫 번째 자리에 이벤트 종류, 두 번째 자리에 함수를 넣는다. 이벤트 이름에는 `on`이 붙지 않아서 `"onclick"`이라고 쓰면 버튼을 눌러도 조용하다([MDN addEventListener](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)).
 
-페이지를 열면 콘솔에는 `Ready`만 찍히고 문단은 `Encounters: 0`이다. 버튼을 한 번 누르면 `Encounters: 1`, 한 번 더 누르면 `Encounters: 2`가 된다. 등록하는 줄을 지날 때 함수 본문이 실행되는 것은 아니다.
+페이지를 열면 콘솔에 `Ready`만 찍히고 문단은 `Encounters: 0`이다. 등록만 했으니 `recordEncounter`는 아직 실행되지 않았다. 버튼을 누르면 그때부터 `1`, `2`로 올라간다.
 
-지난주의 괄호 구분이 여기서 다시 나타난다. `recordEncounter`는 **함수 값**, `recordEncounter()`는 **지금 호출한 결과**다. 등록 줄을 `button.addEventListener("click", recordEncounter())`로 바꾸면 등록 전에 함수가 바로 실행된다. 이 예제에서는 횟수와 문단을 바꾼 뒤, 인수 없이 호출되어 `event`가 `undefined`이므로 `event.type`에서 `TypeError`가 난다. `addEventListener` 호출까지 완료되지 않고 `Ready`도 출력되지 않는다.
+지난주에 본 괄호 하나가 여기서도 문제를 만든다. `recordEncounter`는 함수 값이고, `recordEncounter()`는 지금 호출하라는 뜻이다. 등록하는 줄을 이렇게 바꿔 보자.
 
-`<script>`를 버튼과 문단 뒤에 둔 것도 이유가 있다. 이 위치에서 실행하면 앞의 요소들이 이미 만들어져 있다. 대상을 만들기 전에 찾거나 선택자를 잘못 쓰면 `querySelector`가 `null`을 반환해, 그 값으로 `addEventListener`를 호출할 수 없다.
+```js
+button.addEventListener("click", recordEncounter());
+```
 
-![이벤트 등록과 즉시 호출 비교 — recordEncounter는 함수 값을 전달하고 recordEncounter()는 지금 본문을 실행한다](./images/02-register-and-call.png)
+누르지도 않았는데 횟수가 `1`이 되고, 바로 `TypeError`가 난다. 브라우저가 부른 게 아니라서 `event`에 아무것도 들어오지 않았고, `undefined`에서 `type`을 읽으려다 멈춘 것이다. 등록도 끝나지 않았고 `Ready`도 찍히지 않는다.
+
+나도 처음에 이 괄호를 붙였다. 함수 이름 뒤에는 늘 괄호가 와야 하는 줄 알았다. 버튼 HTML만 한참 들여다봤는데, 문제는 등록하는 줄에 있었다.
+
+`<script>`가 버튼보다 아래에 있는 데도 이유가 있다. 버튼이 만들어지기 전에 찾으면 `querySelector`가 `null`을 돌려주고, `null`에는 리스너를 붙일 수 없다. 선택자에 오타가 있을 때도 똑같은 오류를 만난다.
+
+![이벤트 등록과 즉시 호출 비교 — recordEncounter는 함수 값을 전달하고 recordEncounter()는 지금 본문을 실행한다](./images/02-register-and-call.v2.png)
 
 ---
 
 ## 관찰 2 — 이벤트 객체는 일어난 일의 정보를 담는다
 
-첫 예제의 `event`는 브라우저가 리스너를 호출하면서 전달하는 **이벤트 객체**다. 이름이 꼭 `event`일 필요는 없다. 지난주 함수의 매개변수처럼 다른 이름을 붙여도 되지만, 여기서는 역할을 알아보기 쉽게 쓴다.
+브라우저는 리스너를 부르면서 **이벤트 객체**를 하나 건네준다. 첫 예제의 `event`가 그것이다. 매개변수라서 이름은 마음대로 지어도 된다.
 
-버튼 안의 **Record encounter 글자**를 클릭하고 콘솔의 세 줄을 확인한다.
+첫 예제를 다시 열고 버튼의 글자를 클릭하면 콘솔에 세 줄이 찍힌다.
 
-- `event.type`: 이벤트 종류인 `click`.
-- `event.target.tagName`: 이번 클릭의 대상 요소인 `SPAN`.
-- `event.currentTarget.id`: 지금 실행 중인 리스너가 등록된 버튼의 ID인 `record`.
+- `event.type`은 `click`
+- `event.target.tagName`은 `SPAN`
+- `event.currentTarget.id`는 `record`
 
-버튼 내부의 `<span>`을 눌렀으므로 `target`은 그 요소다. 리스너는 바깥의 `<button>`에 등록되어 있으므로 `currentTarget`은 버튼이다. 버튼의 여백을 클릭하면 `target.tagName`이 `BUTTON`일 수도 있다. **클릭한 위치와 리스너를 붙인 위치는 다를 수 있다.** 오늘은 Shadow DOM이 없는 일반 HTML 요소를 관찰한다.
+버튼을 눌렀는데 `target`이 `SPAN`이다. 글자가 버튼 안의 `<span>`에 들어 있으니 실제로 클릭된 요소는 `<span>`이고, 리스너가 붙은 요소는 버튼이다. **`target`은 클릭된 요소, `currentTarget`은 리스너가 붙은 요소다.** 글자를 피해 버튼 가장자리를 누르면 `target`도 `BUTTON`으로 바뀐다.
 
-`currentTarget`은 리스너가 실행되는 동안의 대상을 가리킨다. 나중에 콘솔에서 펼쳐 볼 객체 전체 대신, 예제처럼 그 순간의 문자열을 출력해 비교한다([MDN currentTarget](https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget)).
-
-지난주에는 내가 `formatter(name)`으로 콜백을 호출하면서 값을 건넸다. 이번에는 이벤트를 전달하는 쪽이 이벤트 객체를 인수로 건넨다. 직접 호출하는 코드가 보이지 않아도, 함수의 입력이 사라지는 것은 아니다.
+콘솔에 `event`를 통째로 찍을 때는 조심해야 한다. `currentTarget`은 리스너가 실행되는 동안에만 값이 있어서, 나중에 객체를 펼치면 `null`로 보일 수 있다. 예제에서 값을 하나씩 꺼내 찍은 이유다([MDN currentTarget](https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget)).
 
 ---
 
 ## 관찰 3 — 같은 클릭이 부모의 리스너에도 도착한다
 
-버튼에만 리스너를 붙일 수 있는 것은 아니다. 버튼을 감싼 영역에도 같은 이벤트의 리스너를 등록해 본다. 아래 블록으로 파일 전체를 바꾼 뒤, 다시 버튼의 글자를 클릭한다.
+버튼을 감싼 `<section>`에도 같은 리스너를 붙이면 어떻게 될까? 파일을 아래 코드로 바꾸고 다시 버튼의 글자를 클릭한다.
 
 ```html
 <!doctype html>
@@ -132,28 +142,30 @@ status: draft
 </html>
 ```
 
-한 번 클릭했는데 두 줄이 출력된다.
+한 번 클릭했는데 두 줄이 찍힌다.
 
 ```text
 click SPAN record
 click SPAN field
 ```
 
-`click` 이벤트는 대상에서 조상 요소 쪽으로도 전파된다. 이 방향의 전파를 **버블링**(bubbling)이라고 한다. 두 개의 클릭이 생긴 것이 아니라, 같은 이벤트가 버튼과 바깥 영역의 리스너에 차례로 전달된 것이다. `target`은 `SPAN`으로 유지되고 `currentTarget`은 리스너가 실행되는 위치에 따라 바뀐다.
+이런 로그를 처음 봤을 때는 마우스가 고장 나서 더블클릭된 줄 알고 몇 번을 다시 눌러 봤다. 그런데 클릭은 한 번이 맞았다. 같은 이벤트가 버튼에 들렀다가 바깥의 `<section>`까지 올라간 것이다. 이렇게 안쪽 요소에서 조상 쪽으로 퍼지는 것을 **버블링**(bubbling)이라고 한다. 두 줄 모두 `target`은 `SPAN`인데 `currentTarget`은 `record`에서 `field`로 바뀐다.
 
-이벤트 전달에는 조상에서 대상 쪽으로 내려오는 **캡처링** 단계도 있다. 오늘은 세 번째 옵션을 생략한 기본 등록을 사용하므로 위 두 리스너는 버블링 쪽에서 실행된다. 모든 이벤트가 버블링하는 것은 아니며, 여기서는 버블링하는 `click`을 사용한다([MDN 이벤트 버블링](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling)).
+![클릭 이벤트의 버블링 — span에서 시작해 button과 section으로 전달되며 target은 SPAN, currentTarget은 record에서 field로 바뀐다](./images/03-event-bubbling.v2.png)
 
-![클릭 이벤트의 버블링 — span에서 시작해 button과 section으로 전달되며 target은 SPAN, currentTarget은 record에서 field로 바뀐다](./images/03-event-bubbling.png)
+이번에는 버튼 말고 제목을 클릭해 보면 `click H1 field` 한 줄만 나온다. 제목에서 위로 올라가는 길에는 버튼이 없기 때문이다. 옆에 있다고 실행되지는 않고, 올라가는 길에 있는 리스너만 실행된다.
 
-같은 코드를 둔 채 영역의 제목을 클릭하면 `click H1 field` 한 줄만 나온다. 제목은 버튼의 자식이 아니므로 이벤트가 버튼을 거쳐 가지 않는다. ‘주변의 리스너가 모두 실행된다’가 아니라 **이벤트가 지나가는 조상 경로**를 따라 실행된다고 읽는다.
+반대로 조상에서 안쪽으로 내려오는 **캡처링** 단계도 있지만, `addEventListener`를 기본값으로 쓰면 버블링 쪽에서 실행된다. 버블링하지 않는 이벤트도 있으니 `click`이 아닌 이벤트를 쓸 때는 문서를 한 번 보는 게 좋다([MDN 이벤트 버블링](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling)).
 
 ---
 
 ## 관찰 4 — 기본 동작 취소와 전파 중단은 다르다
 
-브라우저는 이벤트에 연결된 기본 동작도 제공한다. 링크를 누르면 이동하고, 폼을 제출하면 기본적으로 데이터를 전송하며 페이지를 이동하거나 새로 불러올 수 있다. 이벤트 리스너가 실행됐다는 이유만으로 이 동작이 없어지지는 않는다.
+링크를 누르면 페이지가 이동하고, 폼을 제출하면 데이터가 전송되면서 페이지가 새로 열린다. 브라우저가 원래 하는 일이라 리스너를 붙여도 그대로 일어난다. 폼으로 기록을 남기려는데 페이지가 새로 열리면 방금 적은 기록이 사라진다.
 
-이번에는 이름을 적어 조우 기록을 남기는 폼을 만든다. 새 블록으로 파일 전체를 바꾸고, 입력창에 `Event Spark`를 적은 뒤 **Save note** 버튼을 누른다.
+폼을 처음 만들었을 때 딱 이랬다. 콘솔에 로그가 번쩍하고 사라져서 코드가 실행되지 않은 줄 알았다. 실행은 됐고, 그다음에 페이지가 새로 열린 거였다.
+
+아래 코드로 바꾸고, 입력창에 `Event Spark`를 적은 뒤 **Save note**를 누른다.
 
 ```html
 <!doctype html>
@@ -188,26 +200,21 @@ click SPAN field
 </html>
 ```
 
-화면에는 `Encounter: Event Spark`, 콘솔에는 `form true`와 `field true`가 출력된다. `input.value`는 입력창의 현재 값이다. `preventDefault()`는 이 폼 제출의 기본 동작을 취소하므로, 기록을 표시한 페이지에 그대로 머문다. `defaultPrevented`는 취소되었는지를 보여 준다. 하지만 이벤트의 버블링은 계속되어 바깥 `field`의 리스너도 실행된다.
+화면에 `Encounter: Event Spark`가 남고, 콘솔에는 `form true`와 `field true`가 찍힌다. `preventDefault()`가 폼 제출을 취소해서 페이지가 그대로 있는 것이다. `true`는 `defaultPrevented`의 값으로, 기본 동작이 취소됐다는 표시다. 그런데 바깥 `field`의 리스너도 실행됐다. 기본 동작을 취소해도 버블링은 계속된다.
 
-반면 `stopPropagation()`은 이벤트가 이후 경로의 다른 요소로 전파되는 것을 막는다. 위 폼 리스너의 `preventDefault()` **다음 줄에** `event.stopPropagation()`을 추가하면, 기본 동작을 취소한 상태로 바깥 영역의 로그도 막을 수 있다. 이때 콘솔에는 `form true`만 나온다.
+버블링을 막는 메서드는 `stopPropagation()`이다. `preventDefault()` 다음 줄에 `event.stopPropagation()`을 넣으면 콘솔에 `form true`만 남는다.
 
-- `preventDefault()`: 취소 가능한 이벤트의 기본 동작을 취소한다. 전파는 계속된다.
-- `stopPropagation()`: 이후 경로로의 전파를 막는다. 기본 동작을 취소하지는 않는다.
+두 메서드는 막는 대상이 다르다. `preventDefault()`를 지우고 `stopPropagation()`만 남기면 바깥 로그는 사라지지만 폼은 그대로 제출된다([MDN preventDefault](https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault), [MDN stopPropagation](https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation)).
 
-둘을 서로 바꾸어 쓰지 않는다. `stopPropagation()`만 남기면 폼의 기본 제출 동작은 여전히 가능하다. 또 같은 요소에 등록된 다른 리스너까지 모두 멈추는 메서드는 아니다([MDN preventDefault](https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault), [MDN stopPropagation](https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation)).
+![기본 동작과 전파의 두 경로 — preventDefault는 폼 제출의 기본 동작을 취소하고 stopPropagation은 부모로 향하는 이벤트 전파를 막는다](./images/04-default-and-propagation.v3.png)
 
-![기본 동작과 전파의 두 경로 — preventDefault는 폼 제출의 기본 동작을 취소하고 stopPropagation은 부모로 향하는 이벤트 전파를 막는다](./images/04-default-and-propagation.v2.png)
-
-이 예제는 입력값이 있어 `required` 검증을 통과했을 때의 흐름이다. 빈 입력으로 제출하면 브라우저의 제약 검증이 먼저 막아 `submit` 이벤트가 발생하지 않는다. 버튼의 `click` 대신 폼의 `submit`을 처리하면, 이 예제에서 입력창의 Enter로 제출하는 경우도 같은 동작으로 연결할 수 있다.
+버튼의 `click` 대신 폼의 `submit`에 리스너를 붙인 덕분에, 입력창에서 Enter를 눌러도 똑같이 기록된다. 입력창을 비워 두면 `required` 검사에 먼저 걸려서 `submit` 이벤트가 아예 생기지 않는다.
 
 ---
 
-## 관찰 5 — 연결한 동작을 해제할 때도 함수의 정체성이 중요하다
+## 관찰 5 — 해제하려면 등록한 그 함수가 필요하다
 
-등록을 반복하면 의도하지 않은 동작이 겹칠 수 있다. 리스너를 직접 해제하려면 `removeEventListener`에 같은 이벤트 종류와 **등록했던 함수 값**을 전달한다. 캡처 옵션도 일치해야 한다.
-
-아래는 ‘기록 버튼에 한 번 반응한 뒤 연결을 끊는’ 독립된 실험이다. 파일 전체를 바꾸고 기록 버튼을 두 번 누른다.
+붙인 리스너는 `removeEventListener`로 뗀다. 이벤트 종류와 함께, 등록할 때 넘긴 바로 그 함수를 넘겨야 한다. 아래 버튼은 한 번 반응하고 나면 스스로 리스너를 뗀다.
 
 ```html
 <!doctype html>
@@ -232,34 +239,34 @@ click SPAN field
 </html>
 ```
 
-첫 클릭은 기록을 남기고 리스너를 해제한다. 두 번째 클릭에는 이 함수가 호출되지 않아 `Recorded`도 추가로 찍히지 않는다. 버튼 자체가 사라지거나 비활성화된 것은 아니다.
+두 번 눌러도 `Recorded`는 한 번만 찍힌다. 버튼은 여전히 눌리지만 부를 함수가 없다.
 
-같은 일을 간단히 표현하려면 마지막 등록 줄에 세 번째 인수 `{ once: true }`를 주는 방법도 있다. 이 옵션은 해당 리스너가 한 번 호출되면 자동으로 해제한다([MDN 리스너 옵션](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#once)).
+한 번만 실행할 거라면 등록할 때 세 번째 자리에 `{ once: true }`를 넣는 쪽이 더 짧다. 브라우저가 한 번 부른 뒤 알아서 떼어 준다([MDN 리스너 옵션](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#once)).
 
-함수 이름만 중요한 것은 아니다. 별도로 만든 `() => console.log("Recorded")` 두 개는 본문이 같아도 서로 다른 함수 값이다. 하나를 등록한 뒤 새 화살표 함수를 만들어 해제하려 해도 일치하지 않는다. 반대로 같은 대상에 같은 종류·함수·캡처 옵션으로 등록하면 동일한 리스너가 중복 추가되지는 않는다. **반복 등록인지, 새 함수 값을 매번 만드는지**를 나누어 확인한다.
+화살표 함수를 그 자리에서 만들어 등록하면 떼기가 어려워진다. `() => console.log("Recorded")`를 두 번 쓰면 글자는 같아도 서로 다른 함수라서, 두 번째 것을 넘겨도 첫 번째 것은 떨어지지 않는다. 이걸 모르고 `removeEventListener`가 안 먹는다고 한참 투덜댄 적이 있다. 오류도 나지 않아서 더 헷갈렸다. 나중에 뗄 리스너라면 `recordEncounter`처럼 이름을 붙여 둔다.
 
 ---
 
 ## 정리
 
-- 이벤트 연결은 대상, 이벤트 종류, 실행할 함수로 나누어 읽는다.
-- `addEventListener("click", handler)`는 함수 값을 등록한다. `handler()`는 지금 호출한다.
-- 이벤트 객체는 일어난 일의 정보를 담는다. `target`과 `currentTarget`은 다를 수 있다.
-- 버블링하는 이벤트는 대상에서 조상 경로로 전파된다. 같은 클릭에 여러 리스너가 실행될 수 있다.
-- `preventDefault()`는 기본 동작 취소, `stopPropagation()`은 전파 중단이다.
-- 폼의 `submit`을 처리하면 버튼 클릭과 키보드 제출을 같은 흐름으로 다룰 수 있다.
-- 해제할 때는 등록한 함수 값을 사용한다. 한 번만 반응하려면 `{ once: true }`도 살핀다.
+클릭이 이상하게 동작할 때 찾아볼 것들이다.
+
+- 누르기 전에 실행된다: 등록할 때 함수 뒤에 `()`를 붙였다.
+- 한 번 눌렀는데 여러 번 실행된다: 부모에도 리스너가 있거나, 새로 만든 함수를 여러 번 등록했다. 같은 함수는 다시 등록해도 하나로 남는다.
+- 폼을 제출하면 페이지가 새로 열린다: `submit` 리스너에 `preventDefault()`가 없다.
+- 리스너가 떨어지지 않는다: 등록한 함수와 다른 함수를 넘겼다.
+- 엉뚱한 요소가 잡힌다: `target`과 `currentTarget`을 바꿔 썼다.
 
 ---
 
 ## 도감 기록
 
-함수 편에서는 ‘누가 이 동작을 호출할까?’를 물었다. 이벤트 편에서는 여기에 **어떤 일이 생겼고, 그 신호는 어느 길로 전달될까?**를 더한다.
+지난주 콜백에는 `formatter(name)`처럼 함수를 부르는 줄이 코드 안에 있었다. 이벤트에는 그 줄이 없다. 첫 예제에도 `recordEncounter`를 정의하는 줄과 등록하는 줄뿐이고, 부르는 일은 클릭이 생겼을 때 브라우저가 한다. 콜백을 건네받는 쪽이 브라우저로 바뀐 셈이다. 이걸 알고 나니 복사해서 쓰던 한 줄이 이제야 읽힌다.
 
-버튼을 누르기 전에 실행된다면 함수 값과 호출 결과를 살피고, 한 번 눌렀는데 로그가 두 개라면 전파 경로와 등록한 리스너를 살핀다. 폼을 처리했는데 화면이 바뀐다면 기본 동작을 취소했는지 확인한다. 같은 ‘클릭 문제’도 질문을 나누면 확인할 지점이 달라진다.
+캡처링은 아직 언제 써야 하는지 감이 안 온다. 지금까지는 기본값으로 충분했다.
 
-다음 관찰은 Promise다. NO.019 프로미스 예언자와 함께 아직 끝나지 않은 작업의 완료와 실패를 표현하는 방법을 살펴볼 예정이다.
+다음에 만날 개체는 NO.019 프로미스 예언자다. 아직 끝나지 않은 작업의 성공과 실패를 Promise로 어떻게 다루는지 알아볼 예정이다.
 
 세 번째 개체를 코딩 도감에 등록한다. **NO.018 이벤트 불꽃** — 클릭이나 입력처럼 발생한 동작을 코드에 알린다. JavaScript 챕터의 세 번째 칸을 채웠다.
 
-![NO.018 이벤트 불꽃 등록 카드 — JavaScript 학습형, 클릭이나 입력처럼 발생한 동작을 코드에 알리는 특성, 진행도 3/5](./images/05-event-spark-registration.png)
+![NO.018 이벤트 불꽃 등록 카드 — JavaScript 학습형, 클릭이나 입력처럼 발생한 동작을 코드에 알리는 특성, 진행도 3/5](./images/05-event-spark-registration.v2.png)

@@ -8,13 +8,11 @@ status: draft
 
 # Codigdex #04 — Events: Responding to What Happens
 
-![Third JavaScript observation — the explorer and Event Spark follow a signal starting from a button](./images/thumbnail.en.png)
+![Third JavaScript observation — the explorer and Event Spark follow a signal starting from a button](./images/thumbnail.en.v2.png)
 
-In the previous observation, Callback Fox helped me give behavior a name. I also followed how a function can receive another function and call it. But who should call that function whenever someone presses a button on a page?
+Last week ended with callbacks: hand a function to another function, and let the receiver call it. I still wrote the line that made the call. A button is different, because I have no idea when someone will press it. Does my code have to keep watching the button?
 
-This time, I want to add a “Record encounter” button. Rather than recording an encounter as soon as the page opens, I want the count to increase when the button is pressed. Does my code have to keep checking the button while it waits?
-
-At the third checkpoint, **Event Spark** guards the concept of an **event**. I will connect a signal that something happened, such as a click or input, to the behavior that should respond.
+At the third checkpoint waits **Event Spark**. It guards the **event**, a signal that something such as a click or an input has happened. To follow that signal, I’ll build a “Record encounter” button that counts up each time it is pressed.
 
 ![An encounter with Event Spark Lv.3 — the explorer holds a field guide opposite an orange creature with cream wings and glowing antennae](./images/01-event-spark-encounter.en.v2.png)
 
@@ -33,19 +31,25 @@ At the third checkpoint, **Event Spark** guards the concept of an **event**. I w
 
 ## First impression
 
-If I read events as simply “code that runs on a click,” the click and the function blur together. This time, I separate three questions: **Where am I listening, what happens there, and which behavior should respond?**
+When I first tried to make a button respond to clicks, these were the things that confused me.
 
-The button is the target I register with, `"click"` is the event type I care about, and a function describes what to do. Once that connection is registered, the browser calls the function when it delivers the event, so my code does not have to keep checking the button. The registered function is an event **listener**; when describing its role in responding to the event, it is also called a **handler**. Today I use function listeners.
+- I wrote the function, so why does nothing happen when I click?
+- I added parentheses, so why does it run before I click?
+- I clicked once, so why are there two log lines…?
 
-My first observation separates code that calls a function directly from code that registers a function to be called ([MDN introduction to events](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events)).
+Back then I copied an `addEventListener` line from a search result, and if it worked, I moved on. I never thought about who was calling the function.
+
+It turns out nobody has to watch the button. I can leave a request with the browser: “when this button gets a click, call this function.” That is why the code names a button, an event type such as `"click"`, and a function to run.
+
+The function left with the browser is called an event **listener**. Many people say **handler** instead, and in this post you can treat the two as the same thing ([MDN introduction to events](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events)).
 
 ---
 
 ## Observation 1 — Pass the function value when registering
 
-These examples run in a browser. Each HTML block is a separate page. Save one block as a UTF-8 file named `events.html`, open it in a browser, and open the developer tools **Console**. To try the next block, replace the entire file and reload. Repeatedly pasting JavaScript into the console can add listeners and change the results.
+Each HTML block below is a complete page. Save it as `events.html`, open it in a browser, and keep the developer tools Console open. For the next example, replace the whole file and reload. Pasting the code into the console several times piles up listeners and changes the results, so stick with the file.
 
-First, I create a button and a paragraph for the record. The **DOM** is the structure that lets JavaScript find, read, and change elements on a page. `document.querySelector("#record")` finds the element with `id="record"`, and `textContent` reads or changes an element’s text.
+The first page has a button and a paragraph for the count. JavaScript finds and changes page elements through the **DOM**. `document.querySelector("#record")` finds the element with `id="record"`, and `textContent` changes the text inside it.
 
 ```html
 <!doctype html>
@@ -74,39 +78,45 @@ First, I create a button and a paragraph for the record. The **DOM** is the stru
 </html>
 ```
 
-The first argument to `addEventListener` is the event type; the second is the function to run. Here, I register `recordEncounter` to be called when a `"click"` event is delivered to `button`. The type is `"click"`, not `"onclick"` ([MDN addEventListener](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)).
+`addEventListener` leaves the request. The event type goes first and the function second. Event names have no `on` prefix, so with `"onclick"` the button stays silent ([MDN addEventListener](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)).
 
-When the page opens, the console shows only `Ready` and the paragraph says `Encounters: 0`. Pressing the button once changes it to `Encounters: 1`; pressing it again changes it to `Encounters: 2`. Passing through the registration line does not execute the function body.
+When the page opens, the console shows only `Ready` and the paragraph says `Encounters: 0`. `recordEncounter` has been registered but has not run yet. Press the button and the count goes to `1`, then `2`.
 
-Last week’s parentheses matter again. `recordEncounter` is the **function value**; `recordEncounter()` is the **result of calling it now**. Replacing the registration line with `button.addEventListener("click", recordEncounter())` calls the function before registration. In this example, it changes the count and paragraph, then throws a `TypeError` at `event.type`: the call supplied no argument, so `event` is `undefined`. The `addEventListener` call never completes, and `Ready` is not printed either.
+Last week’s parentheses cause trouble here too. `recordEncounter` is the function value, while `recordEncounter()` means “call it now.” Try changing the registration line to this:
 
-There is also a reason `<script>` comes after the button and paragraph. Those elements already exist when the script runs. Looking for an element before it is created, or using the wrong selector, can make `querySelector` return `null`; I cannot call `addEventListener` on that value.
+```js
+button.addEventListener("click", recordEncounter());
+```
 
-![Listener registration versus immediate invocation — recordEncounter passes the function value, while recordEncounter() runs the body now](./images/02-register-and-call.en.png)
+The count jumps to `1` before anyone presses anything, and then a `TypeError` appears. The browser didn’t make this call, so nothing was passed in for `event`, and reading `type` from `undefined` failed. The registration never finishes, and `Ready` is never printed.
+
+I added those parentheses myself the first time. I thought a function name always needed them. I kept staring at the button’s HTML, but the problem was in the registration line.
+
+There is a reason `<script>` sits below the button. If the script looks for the button before it exists, `querySelector` returns `null`, and you can’t add a listener to `null`. A typo in the selector leads to the same error.
+
+![Listener registration versus immediate invocation — recordEncounter passes the function value, while recordEncounter() runs the body now](./images/02-register-and-call.en.v2.png)
 
 ---
 
 ## Observation 2 — The event object describes what happened
 
-In the first example, `event` is the **event object** the browser passes when it calls the listener. The parameter does not have to be named `event`. Like last week’s function parameters, it could have another name; this one makes its role easy to recognize.
+When the browser calls a listener, it passes in an **event object**. That is the `event` in the first example. It’s an ordinary parameter, so any name works.
 
-Click the **Record encounter text** inside the button and check the three console lines.
+Open the first example again and click the text on the button. Three lines appear:
 
-- `event.type`: `click`, the event type.
-- `event.target.tagName`: `SPAN`, the target element of this click.
-- `event.currentTarget.id`: `record`, the ID of the button whose listener is currently running.
+- `event.type` is `click`
+- `event.target.tagName` is `SPAN`
+- `event.currentTarget.id` is `record`
 
-Because I clicked the `<span>` inside the button, that element is the `target`. The listener is registered on the surrounding `<button>`, so the button is the `currentTarget`. Clicking the button’s padding may instead give `BUTTON` for `target.tagName`. **The element clicked and the element with the listener can differ.** Today’s examples use ordinary HTML without Shadow DOM.
+I pressed a button, but `target` says `SPAN`. The text sits in a `<span>` inside the button, so the `<span>` is what got clicked, and the button is what has the listener. **`target` is the element that was clicked; `currentTarget` is the element the listener is attached to.** Click near the button’s edge, away from the text, and `target` becomes `BUTTON` as well.
 
-`currentTarget` identifies the listener’s target while the listener is running. Rather than logging the whole object and expanding it later, I print the string values at that moment ([MDN currentTarget](https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget)).
-
-Last week, I passed a value by calling `formatter(name)` myself. This time, the event delivery mechanism passes an event object as the argument. The function still receives input, even though I do not write the call directly.
+Be careful when logging the whole `event`. `currentTarget` only has a value while the listener is running, so it may show as `null` when you expand the object later. That’s why the example logs each value separately ([MDN currentTarget](https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget)).
 
 ---
 
 ## Observation 3 — The same click also reaches a parent’s listener
 
-A listener can be registered on the area surrounding a button too. I will listen for the same event on both elements. Replace the entire file with this block, then click the button’s text again.
+What happens if the `<section>` around the button gets the same listener? Replace the file with this code and click the button’s text again.
 
 ```html
 <!doctype html>
@@ -132,28 +142,30 @@ A listener can be registered on the area surrounding a button too. I will listen
 </html>
 ```
 
-One click produces two lines.
+One click prints two lines.
 
 ```text
 click SPAN record
 click SPAN field
 ```
 
-The `click` event also propagates from its target toward its ancestors. Propagation in this direction is called **bubbling**. Two clicks have not occurred; the same event reaches the button’s listener and then the surrounding area’s listener. The `target` stays `SPAN`, while `currentTarget` changes with the location of the listener that is running.
+The first time I saw a log like this, I thought my mouse was broken and double-clicking, so I kept pressing the button to check. But there really was only one click. The same event visited the button and then went up to the surrounding `<section>`. This movement from an inner element up through its ancestors is called **bubbling**. `target` is `SPAN` on both lines, while `currentTarget` changes from `record` to `field`.
 
-Event delivery also has a **capturing** phase that travels from ancestors toward the target. Today I omit the third option and use the default registration, so these two listeners run during bubbling. Not every event bubbles; this example uses `click`, which does ([MDN event bubbling](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling)).
+![Click event bubbling — delivery travels from span through button to section; target stays SPAN while currentTarget changes from record to field](./images/03-event-bubbling.en.v2.png)
 
-![Click event bubbling — delivery travels from span through button to section; target stays SPAN while currentTarget changes from record to field](./images/03-event-bubbling.en.png)
+Click the heading instead and you get a single line, `click H1 field`. The button isn’t on the way up from the heading. Being nearby doesn’t trigger a listener; only the ones along that upward path run.
 
-With the same code, clicking the area’s heading produces only `click H1 field`. The heading is not a child of the button, so the event does not pass through the button. Listeners run along **the event’s ancestor path**, rather than on every nearby element.
+There is also a **capturing** phase that travels down from the ancestors, but a listener added with the default options runs during bubbling. Some events don’t bubble at all, so check the docs when you use something other than `click` ([MDN event bubbling](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling)).
 
 ---
 
 ## Observation 4 — Canceling default behavior differs from stopping propagation
 
-The browser also provides default behavior associated with events. A link navigates when activated; submitting a form normally sends data and may navigate or reload the page. Running an event listener does not automatically remove that behavior.
+Click a link and the page navigates. Submit a form and the browser sends the data and loads a page. The browser does this on its own, and adding a listener doesn’t stop it. If I want a form to leave a note on the page, that reload would wipe the note out.
 
-This time, I create a form for recording an encounter by name. Replace the entire file with this block, enter `Event Spark`, and press **Save note**.
+That is exactly what happened with my first form. The log flashed in the console and vanished, so I assumed my code hadn’t run. It had. The page just loaded again right after.
+
+Switch to the code below, type `Event Spark`, and press **Save note**.
 
 ```html
 <!doctype html>
@@ -188,26 +200,21 @@ This time, I create a form for recording an encounter by name. Replace the entir
 </html>
 ```
 
-The page shows `Encounter: Event Spark`, and the console prints `form true` followed by `field true`. `input.value` holds the input field’s current value. `preventDefault()` cancels the form submission’s default behavior, so the page showing the record stays in place. `defaultPrevented` indicates that cancellation. Bubbling still continues, so the surrounding `field` listener runs too.
+The page keeps `Encounter: Event Spark`, and the console prints `form true` and `field true`. `preventDefault()` canceled the submission, so the page stayed put. The `true` comes from `defaultPrevented`, which tells you the default behavior was canceled. The outer `field` listener ran too, because canceling the default doesn’t stop bubbling.
 
-By contrast, `stopPropagation()` prevents the event from propagating to other elements later along its path. Add `event.stopPropagation()` **after** `preventDefault()` in the form listener above to keep default behavior canceled and also prevent the outer area’s log. The console then shows only `form true`.
+To stop bubbling, use `stopPropagation()`. Add `event.stopPropagation()` on the line after `preventDefault()`, and only `form true` is left.
 
-- `preventDefault()`: cancels a cancelable event’s default behavior. Propagation continues.
-- `stopPropagation()`: stops further propagation along the path. It does not cancel default behavior.
+The two methods block different things. Remove `preventDefault()` and keep only `stopPropagation()`, and the outer log disappears but the form still submits ([MDN preventDefault](https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault), [MDN stopPropagation](https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation)).
 
-These methods are not interchangeable. Keeping only `stopPropagation()` still allows the form’s default submission behavior. It also does not stop every other listener registered on the same element ([MDN preventDefault](https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault), [MDN stopPropagation](https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation)).
+![Two separate paths for default behavior and propagation — preventDefault cancels default form submission, while stopPropagation blocks event propagation toward the parent](./images/04-default-and-propagation.en.v3.png)
 
-![Two separate paths for default behavior and propagation — preventDefault cancels default form submission, while stopPropagation blocks event propagation toward the parent](./images/04-default-and-propagation.en.v2.png)
-
-This flow assumes the input has a value and passes `required` validation. Submitting an empty input is blocked first by the browser’s constraint validation, so no `submit` event fires. Handling the form’s `submit` rather than the button’s `click` also connects submission with Enter in this input to the same behavior.
+Because the listener is on the form’s `submit` and not the button’s `click`, pressing Enter in the input records the note too. Leave the input empty and the `required` check catches it first, so no `submit` event happens at all.
 
 ---
 
-## Observation 5 — Removing a connection also depends on function identity
+## Observation 5 — Removing a listener takes the same function
 
-Repeated registration can make unintended behavior overlap. To remove a listener directly, pass the same event type and **the function value originally registered** to `removeEventListener`. The capture option must also match.
-
-This independent experiment responds to the record button once, then disconnects its listener. Replace the entire file and press the button twice.
+`removeEventListener` detaches a listener. It needs the event type and the very function you registered. The button below responds once and then detaches its own listener.
 
 ```html
 <!doctype html>
@@ -232,34 +239,34 @@ This independent experiment responds to the record button once, then disconnects
 </html>
 ```
 
-The first click records the encounter and removes the listener. The second click does not call this function, so it does not print another `Recorded`. The button itself has not disappeared or become disabled.
+Press it twice and `Recorded` still appears only once. The button can still be pressed, but there is no function left to call.
 
-Another concise way to express this is to pass `{ once: true }` as the third argument on the final registration line. This option automatically removes the listener after it is invoked once ([MDN listener options](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#once)).
+If a listener should run only once, passing `{ once: true }` as the third argument is shorter. The browser removes the listener after calling it ([MDN listener options](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#once)).
 
-The function’s name alone is not what matters. Two separately created `() => console.log("Recorded")` functions are different values even if their bodies match. Registering one and creating a new arrow function for removal does not match the original. Conversely, registering the same event type, function, and capture option on the same target does not add that listener twice. I check separately whether code is **registering the same listener again or creating a new function each time**.
+An arrow function written directly inside the registration call is hard to remove later. Write `() => console.log("Recorded")` twice and you get two different functions, even though the text is identical, so passing the second one won’t detach the first. Before I knew this, I spent a good while grumbling that `removeEventListener` didn’t work. It doesn’t throw an error either, which made it more confusing. If you plan to remove a listener, give it a name, as with `recordEncounter`.
 
 ---
 
 ## Summary
 
-- Read an event connection as a target, an event type, and a function to run.
-- `addEventListener("click", handler)` registers a function value. `handler()` calls it now.
-- The event object describes what happened. `target` and `currentTarget` can differ.
-- A bubbling event propagates from its target toward its ancestors. One click can invoke several listeners.
-- `preventDefault()` cancels default behavior; `stopPropagation()` stops propagation.
-- Handling a form’s `submit` connects button and keyboard submission to the same flow.
-- Use the registered function value when removing a listener. Consider `{ once: true }` for a single response.
+When a click misbehaves, these are the places to look.
+
+- It runs before anyone clicks: there is a `()` after the function in the registration.
+- One click runs it several times: a parent has a listener too, or a newly created function was registered each time. Registering the same function again adds nothing.
+- Submitting a form reloads the page: the `submit` listener has no `preventDefault()`.
+- The listener won’t come off: the function passed in isn’t the one that was registered.
+- The wrong element comes back: `target` and `currentTarget` are swapped.
 
 ---
 
 ## Codigdex note
 
-The function observation asked, “Who calls this behavior?” Events add another question: **What happened, and which path does its signal follow?**
+Last week’s callback had a line in the code that called it, `formatter(name)`. Events have no such line. The first example only defines `recordEncounter` and registers it, and the browser makes the call when a click arrives. The receiver of the callback is now the browser. Knowing that, I can finally read the line I used to copy and paste.
 
-If behavior runs before a button is pressed, I inspect the function value and the call result. If one press produces two logs, I inspect the propagation path and registered listeners. If handling a form still changes the page, I check whether default behavior was canceled. Separating those questions gives each “click problem” a more specific place to investigate.
+I still don’t have a feel for when to use capturing. So far, the default has been enough.
 
-The next observation is about Promises. With NO.019 Promise Seer, I plan to examine how to represent the completion or failure of work that has not finished yet.
+The next specimen is NO.019 Promise Seer. I plan to look at how a Promise handles the success or failure of work that hasn’t finished yet.
 
 Registered in Codigdex. **NO.018 Event Spark** — notifies code that an action such as a click occurred. The third slot in the JavaScript chapter is filled.
 
-![NO.018 Event Spark registration card — JavaScript learning type, notification of actions such as clicks, and chapter progress 3/5](./images/05-event-spark-registration.en.png)
+![NO.018 Event Spark registration card — JavaScript learning type, notification of actions such as clicks, and chapter progress 3/5](./images/05-event-spark-registration.en.v2.png)
