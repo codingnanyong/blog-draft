@@ -3,7 +3,7 @@ title: "코딩 도감 #04 — 이벤트, 일어난 일에 반응하다"
 description: "JavaScript 3주차 — 이벤트 등록과 실행, 버블링과 기본 동작을 관찰한다."
 tags: [javascript, 코딩도감, 이벤트, addEventListener, 버블링]
 date: 2026-12-28
-status: draft
+status: published
 ---
 
 # 코딩 도감 #04 — 이벤트, 일어난 일에 반응하다

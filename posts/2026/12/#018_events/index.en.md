@@ -3,7 +3,7 @@ title: "Codigdex #04 — Events: Responding to What Happens"
 description: "JavaScript week 3 — observing listener registration, event bubbling, and default behavior."
 tags: [javascript, codigdex, events, addEventListener, bubbling]
 date: 2026-12-28
-status: draft
+status: published
 ---
 
 # Codigdex #04 — Events: Responding to What Happens

@@ -83,6 +83,55 @@ Body images are numbered in reading order, so the registry columns name roles ra
 
 | NO.015 Responsive Layout Paladin | Final HTML/CSS observation: keyboard and focused-page icons with actual Lv.5 game paladin | Actual game paladin and blank guide; Lv.5 RPG encounter | h1 → heading, a with href → link, associated label/input → named checkbox | After skip to main: Tab focuses checkbox, Space toggles, Tab reaches summary; Shift + Tab returns | Actual game paladin with fixed staff/armor/shield alone on blank cream, game accessibility trait; exactly 5/5 filled, HTML/CSS chapter complete | 05: informative image → describe content; decoration → empty alt; image-only link → describe purpose |
 
+## NO.018 correction baseline
+
+Use these versioned files in `posts/2026/12/#018_events/images/` as additional
+comparisons for the coarse-pixel correction. They do not replace the original Git
+style anchors or imply publication approval. Do not automatically advance this
+baseline to whatever image was generated most recently.
+
+Known defect from user feedback: the `01`–`04` files below omit Event Spark's
+black nose in both languages (eight images). Their coarse-pixel rendering can
+inform style only; their faces are not an accepted identity reference. Keep this
+defect open until versioned corrections are saved and inspected at native size.
+The thumbnail and `05` retain the nose; use the actual game sprite and `05` for
+its shape and position, below and between the eyes. This registry does not claim
+that those eight corrections have already been made.
+
+| Role | Korean | English |
+| --- | --- | --- |
+| Thumbnail | `thumbnail.v2.png` | `thumbnail.en.v2.png` |
+| Encounter | `01-event-spark-encounter.v2.png` | `01-event-spark-encounter.en.v2.png` |
+| Concept | `02-register-and-call.v2.png` | `02-register-and-call.en.v2.png` |
+| Process | `03-event-bubbling.v2.png` | `03-event-bubbling.en.v2.png` |
+| Explanatory | `04-default-and-propagation.v3.png` | `04-default-and-propagation.en.v3.png` |
+| Registration | `05-event-spark-registration.v2.png` | `05-event-spark-registration.en.v2.png` |
+
+- Rendering: visible coarse square clusters and stepped character contours,
+  sparse cream space, near-black outlines, restrained orange/brown/gold and flat
+  shading. Keep readable labels separate from the coarser sprite grid.
+- Identity: `NO.018`, 이벤트 불꽃 / Event Spark, `Lv.3`, JavaScript learning type,
+  chapter progress exactly three of five slots. Resolve the game asset
+  `monsters/ch04.javascript/event-spark-lv3.png` under
+  `packages/game-assets/files/` in the game repository; the older blog reference
+  is not the same file.
+- Preserve the small black nose below and between the eyes in every visible
+  front/three-quarter face; coarse pixels must not merge it away. Check it
+  explicitly in all roles and both languages, including smaller teaching sprites.
+- Preserve the brown chest pouch with four buttons in a 2×2 arrangement, lights
+  in both hands, cream wings, two antennae with one main light each, and the
+  tail's yellow marking and yellow tip. Do not import Callback Fox's forehead
+  gem, curly-bracket tail or diamond markings from NO.017 layout references.
+- Preserve the corrected explorer proportions in `04`, comparable to `02`.
+  Style work must not make the explorer tiny again or change the instructional UI.
+- Bubbling: `span` → `button#record` → `section#field`; `target: SPAN` stays fixed.
+  `currentTarget` is `record`, then `field`; do not attach it to `span`, which has
+  no listener in this example.
+- Default/propagation: two independent paths. `preventDefault()` blocks form
+  submission's default action; `stopPropagation()` blocks propagation to the
+  parent. Exactly one blocking X per path, with no suggestion that either method
+  substitutes for the other. Keep the registration trait clear of the stamp.
+
 ## Persistence and versioning
 
 - Never overwrite an accepted asset. Save changes as the next sibling version, such as `.v2.png`; English uses `.en.v2.png`.
