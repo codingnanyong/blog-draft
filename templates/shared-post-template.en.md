@@ -14,6 +14,7 @@ Confirm chapter #NN, specimen NO.NNN, names, traits, and any next-topic preview 
 Keep description within 140 UTF-8 bytes, date on the planned publication Monday, and status as draft.
 Add as many explanatory images as needed and number body images 01, 02, … in reading order, matching Korean.
 Image paths below are examples. Replace NN-registration with the actual final number; generate and place the registration card last.
+Follow Natural prose in shared-series-voice.md; use post 1 (#001_git) as the voice reference.
 Link sources in the relevant observation and do not invent personal experiences or results.
 -->
 
@@ -21,7 +22,7 @@ Link sources in the relevant observation and do not invent personal experiences 
 
 ![{Cover describing this topic and specimen}](./images/thumbnail.en.png)
 
-{Connect the previous observation to this topic and introduce the question being explored.}
+{Connect the previous observation to this topic and ask one question you actually had.}
 
 ![An encounter with {specimen name}](./images/01-encounter.en.png)
 
@@ -40,7 +41,7 @@ Link sources in the relevant observation and do not invent personal experiences 
 
 ## First impression
 
-{Describe the first impression and questions in the voice of a learning log.}
+{Say what was confusing at first. Use only personal experience the user provided.}
 
 ---
 
@@ -65,13 +66,13 @@ Link sources in the relevant observation and do not invent personal experiences 
 ## Summary
 
 - {A key observation}
-- {A distinction or reminder for the next experiment}
+- {Something worth looking up again later; not one bullet per observation}
 
 ---
 
 ## Codigdex note
 
-{Describe what changed in the understanding of this specimen and any remaining question.}
+{Say what changed in your understanding or what is still unclear. Do not repeat the summary.}
 
 <!-- Preview the next topic before the registration image only when confirmed by the game, roadmap, or user. -->
 
